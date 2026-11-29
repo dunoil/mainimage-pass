@@ -295,17 +295,39 @@
     }
 
     var fmt = m.format || "OTHER";
-    if (fmt === "JPEG" || fmt === "PNG") {
-      v["img-format"] = verdict(
-        "img-format",
-        "PASS",
-        "Format is " + fmt + " in RGB color space."
-      );
-    } else if (fmt === "UNKNOWN") {
+    var mode = m.colorMode || "UNKNOWN";
+    if (fmt === "UNKNOWN") {
       v["img-format"] = verdict(
         "img-format",
         "UNMEASURED",
         "File format could not be read from this file."
+      );
+    } else if (
+      (fmt === "JPEG" || fmt === "PNG") &&
+      (mode === "CMYK" || mode === "Grayscale")
+    ) {
+      /* A CMYK or grayscale JPEG is the right format in the wrong color
+       * space: Amazon requires RGB, and the old code passed it while
+       * claiming "in RGB color space". Found by the Stage 5 property
+       * checker (verify/check.cjs, P1 img-format). */
+      v["img-format"] = verdict(
+        "img-format",
+        "FAIL",
+        "Format is " +
+          fmt +
+          " but the color space is " +
+          (mode === "CMYK" ? "CMYK" : "grayscale") +
+          ". Amazon requires RGB color space."
+      );
+    } else if (fmt === "JPEG" || fmt === "PNG") {
+      v["img-format"] = verdict(
+        "img-format",
+        "PASS",
+        mode === "UNKNOWN"
+          ? "Format is " +
+              fmt +
+              ". The color space could not be read from this file, so check it is RGB before uploading."
+          : "Format is " + fmt + " in RGB color space."
       );
     } else {
       v["img-format"] = verdict(
