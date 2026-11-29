@@ -1,0 +1,26 @@
+ts	id	event	commit	hash	note	result
+2026-11-29T11:31:31Z	no-false-verdict	add	8a252bf	cd4f9820de097905	A rule whose measured inputs violate its condition never reports PASS, and a rule whose inputs comply never reports FAIL; each verdict's status and severity match the spec for its inputs	unchecked
+2026-11-29T11:33:36Z	no-false-verdict	amend	8a252bf	17c0c78ff2a56e40	was {"property":"A rule whose measured inputs violate its condition never reports PASS, and a rule whose inputs comply never reports FAIL; each verdict's status and severity match the spec for its inputs","covers":"static/audit/engine.js","command":"node verify/check.cjs","level":"exhaustive"} evidence: rules.js carries the rule thresholds the spec checks against	unchecked
+2026-11-29T11:33:36Z	compliant-passes	add	8a252bf	17c0c78ff2a56e40	A fully compliant listing passes overall with score equal to total	unchecked
+2026-11-29T11:33:36Z	score-is-count	add	8a252bf	cd4f9820de097905	After a run, the score equals the count of PASS among measured rules and the total equals the count of measured rules	unchecked
+2026-11-29T11:33:36Z	overall-rule	add	8a252bf	cd4f9820de097905	Overall is FAIL exactly when a blocker FAIL or any UNMEASURED verdict exists, otherwise PASS	unchecked
+2026-11-29T11:33:36Z	verdict-names-rule	add	8a252bf	17c0c78ff2a56e40	Every verdict names its rule and its fix, with non-empty evidence	unchecked
+2026-11-29T11:33:37Z	version-stamped	add	8a252bf	17c0c78ff2a56e40	Every audit carries the rules version 2026-07-27 and the snapshot date 2026-11-29	unchecked
+2026-11-29T11:33:37Z	run-terminates	add	8a252bf	cd4f9820de097905	Every run terminates and returns a verdict, including hostile inputs (empty, null, missing fields)	unchecked
+2026-11-29T11:33:37Z	pixels-match-answers	add	8a252bf	1ae47ce11538ec8c	Pixel measurement matches hand-computed answers on synthetic images: background purity, frame fill, overlay scan and overlay regions	unchecked
+2026-11-29T11:33:39Z	no-false-verdict	run	8a252bf	17c0c78ff2a56e40	exit 0, 0.7 s	holds
+2026-11-29T11:33:40Z	compliant-passes	run	8a252bf	17c0c78ff2a56e40	exit 0, 0.8 s	holds
+2026-11-29T11:33:41Z	score-is-count	run	8a252bf	cd4f9820de097905	exit 0, 0.6 s	holds
+2026-11-29T11:33:42Z	overall-rule	run	8a252bf	cd4f9820de097905	exit 0, 0.7 s	holds
+2026-11-29T11:33:42Z	verdict-names-rule	run	8a252bf	17c0c78ff2a56e40	exit 0, 0.7 s	holds
+2026-11-29T11:33:43Z	version-stamped	run	8a252bf	17c0c78ff2a56e40	exit 0, 0.7 s	holds
+2026-11-29T11:33:44Z	run-terminates	run	8a252bf	cd4f9820de097905	exit 0, 0.8 s	holds
+2026-11-29T11:33:45Z	pixels-match-answers	run	8a252bf	1ae47ce11538ec8c	exit 0, 0.7 s	holds
+2026-11-29T11:34:33Z	no-false-verdict	run	689c1d1	17c0c78ff2a56e40	exit 0, 0.8 s	holds
+2026-11-29T11:34:34Z	compliant-passes	run	689c1d1	17c0c78ff2a56e40	exit 0, 0.7 s	holds
+2026-11-29T11:34:34Z	score-is-count	run	689c1d1	cd4f9820de097905	exit 0, 0.8 s	holds
+2026-11-29T11:34:35Z	overall-rule	run	689c1d1	cd4f9820de097905	exit 0, 0.8 s	holds
+2026-11-29T11:34:36Z	verdict-names-rule	run	689c1d1	17c0c78ff2a56e40	exit 0, 0.7 s	holds
+2026-11-29T11:34:37Z	version-stamped	run	689c1d1	17c0c78ff2a56e40	exit 0, 0.7 s	holds
+2026-11-29T11:34:37Z	run-terminates	run	689c1d1	cd4f9820de097905	exit 0, 0.6 s	holds
+2026-11-29T11:34:38Z	pixels-match-answers	run	689c1d1	1ae47ce11538ec8c	exit 0, 0.6 s	holds

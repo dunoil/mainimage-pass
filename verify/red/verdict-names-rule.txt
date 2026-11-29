@@ -1,0 +1,27 @@
+Property checker: Suppression Rescue Audit
+Engine model: 18432 inputs enumerated (exhaustive over the bounded model)
+Compliant inputs in the model: 8
+Pixel checks: sampled, 8 hand-computed answers
+Checks run: 891688
+RESULT: FAIL. 184320 failed check(s):
+FAIL [P5] img-overlay fix mismatch
+FAIL [P5] img-background fix mismatch
+FAIL [P5] img-fill fix mismatch
+FAIL [P5] img-size fix mismatch
+FAIL [P5] img-format fix mismatch
+FAIL [P5] title-length fix mismatch
+FAIL [P5] title-banned fix mismatch
+FAIL [P5] title-repeat fix mismatch
+FAIL [P5] bullets-present fix mismatch
+FAIL [P5] attrs-present fix mismatch
+FAIL [P5] img-overlay fix mismatch
+FAIL [P5] img-background fix mismatch
+FAIL [P5] img-fill fix mismatch
+FAIL [P5] img-size fix mismatch
+FAIL [P5] img-format fix mismatch
+FAIL [P5] title-length fix mismatch
+FAIL [P5] title-banned fix mismatch
+FAIL [P5] title-repeat fix mismatch
+FAIL [P5] bullets-present fix mismatch
+FAIL [P5] attrs-present fix mismatch
+  ... and 184300 more

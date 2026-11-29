@@ -1,0 +1,8 @@
+Property checker: Suppression Rescue Audit
+Engine model: 18432 inputs enumerated (exhaustive over the bounded model)
+Compliant inputs in the model: 8
+Pixel checks: sampled, 8 hand-computed answers
+Checks run: 891686
+RESULT: FAIL. 2 failed check(s):
+FAIL [P7] hostile input 0 threw: Cannot read properties of undefined (reading 'length')
+FAIL [P7] hostile input 2 threw: Cannot read properties of null (reading 'length')

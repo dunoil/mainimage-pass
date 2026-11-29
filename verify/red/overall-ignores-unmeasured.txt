@@ -1,0 +1,27 @@
+Property checker: Suppression Rescue Audit
+Engine model: 18432 inputs enumerated (exhaustive over the bounded model)
+Compliant inputs in the model: 8
+Pixel checks: sampled, 8 hand-computed answers
+Checks run: 891688
+RESULT: FAIL. 224 failed check(s):
+FAIL [P4] overall PASS with blockerFail=false unmeasured=true
+FAIL [P4] overall PASS with blockerFail=false unmeasured=true
+FAIL [P4] overall PASS with blockerFail=false unmeasured=true
+FAIL [P4] overall PASS with blockerFail=false unmeasured=true
+FAIL [P4] overall PASS with blockerFail=false unmeasured=true
+FAIL [P4] overall PASS with blockerFail=false unmeasured=true
+FAIL [P4] overall PASS with blockerFail=false unmeasured=true
+FAIL [P4] overall PASS with blockerFail=false unmeasured=true
+FAIL [P4] overall PASS with blockerFail=false unmeasured=true
+FAIL [P4] overall PASS with blockerFail=false unmeasured=true
+FAIL [P4] overall PASS with blockerFail=false unmeasured=true
+FAIL [P4] overall PASS with blockerFail=false unmeasured=true
+FAIL [P4] overall PASS with blockerFail=false unmeasured=true
+FAIL [P4] overall PASS with blockerFail=false unmeasured=true
+FAIL [P4] overall PASS with blockerFail=false unmeasured=true
+FAIL [P4] overall PASS with blockerFail=false unmeasured=true
+FAIL [P4] overall PASS with blockerFail=false unmeasured=true
+FAIL [P4] overall PASS with blockerFail=false unmeasured=true
+FAIL [P4] overall PASS with blockerFail=false unmeasured=true
+FAIL [P4] overall PASS with blockerFail=false unmeasured=true
+  ... and 204 more

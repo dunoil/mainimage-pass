@@ -1,0 +1,27 @@
+Property checker: Suppression Rescue Audit
+Engine model: 18432 inputs enumerated (exhaustive over the bounded model)
+Compliant inputs in the model: 8
+Pixel checks: sampled, 8 hand-computed answers
+Checks run: 891688
+RESULT: FAIL. 18440 failed check(s):
+FAIL [P3] score 11 != PASS count 10
+FAIL [P2] compliant input score 11 != total 10
+FAIL [P3] score 10 != PASS count 9
+FAIL [P3] score 10 != PASS count 9
+FAIL [P3] score 10 != PASS count 9
+FAIL [P3] score 10 != PASS count 9
+FAIL [P3] score 9 != PASS count 8
+FAIL [P3] score 9 != PASS count 8
+FAIL [P3] score 9 != PASS count 8
+FAIL [P3] score 10 != PASS count 9
+FAIL [P3] score 9 != PASS count 8
+FAIL [P3] score 9 != PASS count 8
+FAIL [P3] score 9 != PASS count 8
+FAIL [P3] score 10 != PASS count 9
+FAIL [P3] score 9 != PASS count 8
+FAIL [P3] score 9 != PASS count 8
+FAIL [P3] score 9 != PASS count 8
+FAIL [P3] score 9 != PASS count 8
+FAIL [P3] score 8 != PASS count 7
+FAIL [P3] score 8 != PASS count 7
+  ... and 18420 more
