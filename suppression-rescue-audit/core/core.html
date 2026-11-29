@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CORE TEST: Suppression Rescue Audit engine</title>
+<style>
+  body{margin:0;font-family:system-ui,Arial,sans-serif;color:#14202b;background:#f7fafc;padding:20px}
+  h1{font-size:1.2rem} .mono{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.8rem}
+  table{border-collapse:collapse;width:100%;background:#fff;margin:12px 0;table-layout:fixed}
+  th,td{border:1px solid #e4eaf0;padding:6px 8px;text-align:left;font-size:.85rem;vertical-align:top;overflow-wrap:anywhere}
+  .PASS{color:#1a9e54;font-weight:700} .FAIL{color:#d33;font-weight:700} .UNMEASURED{color:#c78100;font-weight:700}
+  #log{background:#14202b;color:#e8eef8;padding:12px;border-radius:8px;white-space:pre-wrap;font-size:.8rem;max-height:300px;overflow:auto}
+  canvas{border:1px solid #e4eaf0;background:#fff}
+</style>
+</head>
+<body>
+<h1>CORE TEST: Suppression Rescue Audit engine</h1>
+<p class="mono" id="status">Starting…</p>
+<div id="results"></div>
+<h2>Log</h2>
+<pre id="log"></pre>
+<script src="../../static/audit/vendor/tesseract.min.js"></script>
+<script src="../../static/audit/rules.js"></script>
+<script src="../../static/audit/engine.js"></script>
+<script src="../../static/audit/measure.js"></script>
+<script src="../../static/audit/ocr.js"></script>
+<script>
+const $ = (id) => document.getElementById(id);
+function log(msg){ $("log").textContent += msg + "\n"; }
+function setStatus(s){ $("status").textContent = s; }
+
+function drawSynthetic(kind){
+  const c = document.createElement("canvas");
+  c.width = 600; c.height = 600;
+  const x = c.getContext("2d");
+  if(kind === "beige"){
+    x.fillStyle = "rgb(240,230,205)"; x.fillRect(0,0,600,600);
+  } else {
+    x.fillStyle = "rgb(255,255,255)"; x.fillRect(0,0,600,600);
+  }
+  // product: dark navy rounded shape, bbox span depends on kind
+  const span = kind === "clean" ? 0.90 : 0.60;
+  const m = (1 - span) / 2 * 600;
+  x.fillStyle = "rgb(30,45,90)";
+  x.beginPath();
+  x.roundRect(m, m + 60, 600 - 2*m, 600 - 2*m - 120, 40);
+  x.fill();
+  x.fillStyle = "rgb(255,122,26)";
+  x.beginPath(); x.arc(300, 300, 60, 0, Math.PI*2); x.fill();
+  if(kind === "badge"){
+    x.fillStyle = "rgb(211,51,51)";
+    x.fillRect(12, 12, 130, 62);
+    x.fillStyle = "#fff";
+    x.font = "bold 34px Arial";
+    x.fillText("SALE", 28, 56);
+  }
+  return c;
+}
+
+function canvasImageData(canvas, maxDim){
+  const scale = Math.min(1, maxDim / Math.max(canvas.width, canvas.height));
+  const w = Math.max(1, Math.round(canvas.width * scale));
+  const h = Math.max(1, Math.round(canvas.height * scale));
+  const c = document.createElement("canvas");
+  c.width = w; c.height = h;
+  const x = c.getContext("2d");
+  x.drawImage(canvas, 0, 0, w, h);
+  return { img: x.getImageData(0, 0, w, h), w, h };
+}
+
+function loadImage(src){
+  return new Promise((resolve, reject) => {
+    const im = new Image();
+    im.onload = () => resolve(im);
+    im.onerror = () => reject(new Error("cannot load " + src));
+    im.src = src;
+  });
+}
+
+async function runCase(name, canvas, title, bullets, attrs, doOcr){
+  setStatus("Running: " + name);
+  const t0 = performance.now();
+  const full = canvasImageData(canvas, 800);
+  const regionsFull = AuditMeasure.findOverlayRegions(full.img);
+  let ocrRes = { method: "ocr", found: false, text: "", regions: regionsFull };
+  if (doOcr) {
+    ocrRes = await AuditOCR.readOverlay(canvas, full.img, AuditMeasure);
+    log("OCR " + name + ": " + (ocrRes.secs || "?") + "s, method=" + ocrRes.method + ", regions=" + ocrRes.regions.length + ", read=" + (ocrRes.read ?? ocrRes.regions.length) + ", text=[" + ocrRes.text + "]" + (ocrRes.error ? " error=" + ocrRes.error : ""));
+  }
+  /* Only regions OCR actually read text from are excluded from the
+   * measurement. A suspicious region that reads nothing is usually a
+   * product edge that touched the band, and excluding it would cut
+   * real product out of the frame-fill measurement. OCR region boxes
+   * are in canvas coordinates, so scale them to the downscaled image. */
+  const sx = full.w / canvas.width;
+  const sy = full.h / canvas.height;
+  const textBoxes = ocrRes.regions.filter(r => r.text).map(r => ({
+    x0: r.bbox.x0 * sx, y0: r.bbox.y0 * sy,
+    x1: r.bbox.x1 * sx, y1: r.bbox.y1 * sy,
+  }));
+  const fill = AuditMeasure.segmentSubject(full.img, 600, textBoxes);
+  const subjBox = fill.measured && fill.bbox ? [{
+    x0: fill.bbox.x * (full.w / fill.bbox.gridW), y0: fill.bbox.y * (full.h / fill.bbox.gridH),
+    x1: (fill.bbox.x + fill.bbox.w) * (full.w / fill.bbox.gridW), y1: (fill.bbox.y + fill.bbox.h) * (full.h / fill.bbox.gridH),
+  }] : [];
+  const bg = AuditMeasure.sampleBackground(full.img, subjBox.concat(textBoxes));
+  const scan = AuditMeasure.overlayPixelScan(full.img);
+  let overlay;
+  const regionPixels = ocrRes.regions.reduce((s, r) => s + r.pixels, 0);
+  const regionCorner = ocrRes.regions.length ? ocrRes.regions[0].corner : "";
+  if (ocrRes.method === "unavailable") {
+    overlay = regionPixels > 100
+      ? { method: "pixel-scan", found: true, text: "", count: regionPixels, region: regionCorner + " corner" }
+      : { method: "unavailable", found: false, text: "", count: regionPixels, region: regionCorner };
+  } else {
+    overlay = { method: "ocr", found: ocrRes.found, text: ocrRes.text, count: regionPixels, region: regionCorner + " corner" };
+  }
+  const format = "JPEG";
+  const audit = AuditEngine.runAudit({
+    title, bullets, attrs,
+    image: { background: bg, fill: fill, overlay: overlay, width: canvas.width, height: canvas.height, format: format, colorMode: "RGB" },
+  });
+  const secs = ((performance.now() - t0) / 1000).toFixed(1);
+  log("CASE " + name + ": " + audit.score + "/" + audit.total + " measured, overall " + audit.overall + ", " + secs + "s (OCR included)");
+  log("  bg: pure " + bg.purePct.toFixed(1) + "% near " + bg.nearPct.toFixed(1) + "% off " + bg.offPct.toFixed(1) + "% minCh " + bg.offMinChannel);
+  log("  fill: " + (fill.measured ? fill.fillPct.toFixed(0) + "%" : "UNMEASURED: " + fill.reason));
+  log("  overlay: " + overlay.method + " found=" + overlay.found + (overlay.text ? " text=[" + overlay.text + "]" : " count=" + overlay.count));
+  audit.verdicts.forEach(v => log("  [" + v.status + "] " + v.ruleId + ": " + v.evidence));
+  return { name, audit, secs };
+}
+
+const GOOD_TITLE = "Velocity Men's Running Shoes, Lightweight Mesh, Navy";
+const GOOD_BULLETS = "Breathable mesh upper keeps feet cool\nLightweight sole for long runs\nDurable rubber outsole";
+const GOOD_ATTRS = { brand: "Velocity", color: "Navy / Amber", size: "US 9" };
+const BAD_TITLE = "Men's Running Shoes Running Sneakers for Men Running Athletes Lightweight Running Shoes";
+
+async function main(){
+  const rows = [];
+  try {
+    log("Rules version: " + AuditRules.version + ", snapshot " + AuditRules.snapshotDate);
+    rows.push(await runCase("A: synthetic badge + bad title", drawSynthetic("badge"), BAD_TITLE, GOOD_BULLETS, GOOD_ATTRS, true));
+    rows.push(await runCase("B: synthetic clean + good title", drawSynthetic("clean"), GOOD_TITLE, GOOD_BULLETS, GOOD_ATTRS, false));
+    rows.push(await runCase("C: synthetic beige bg", drawSynthetic("beige"), GOOD_TITLE, GOOD_BULLETS, GOOD_ATTRS, false));
+
+    const real = [
+      ["D: processed PASS photo", "/test-evidence/output_main_2000.jpg", GOOD_TITLE, true],
+      ["E: beige mug photo", "/test-evidence/input_mug_beige.jpg", GOOD_TITLE, false],
+      ["F: sneakers with badge", "/static/examples/sneakers-after-with-badge.jpg", GOOD_TITLE, true],
+    ];
+    for (const [name, src, title, doOcr] of real) {
+      try {
+        const im = await loadImage(src);
+        const c = document.createElement("canvas");
+        c.width = im.naturalWidth; c.height = im.naturalHeight;
+        c.getContext("2d").drawImage(im, 0, 0);
+        rows.push(await runCase(name + " (" + im.naturalWidth + "x" + im.naturalHeight + ")", c, title, GOOD_BULLETS, GOOD_ATTRS, doOcr));
+      } catch (e) {
+        log("CASE " + name + " LOAD FAILED: " + e.message);
+      }
+    }
+  } catch (e) {
+    log("FATAL: " + e.message + "\n" + (e.stack || ""));
+  }
+  let html = "<table><tr><th>Case</th><th>Score</th><th>Overall</th><th>Time</th><th>Fails</th></tr>";
+  rows.forEach(r => {
+    const fails = r.audit.verdicts.filter(v => v.status === "FAIL").map(v => v.ruleId).join(", ") || "none";
+    html += "<tr><td>" + r.name + "</td><td>" + r.audit.score + "/" + r.audit.total + "</td><td class='" + r.audit.overall + "'>" + r.audit.overall + "</td><td>" + r.secs + "s</td><td>" + fails + "</td></tr>";
+  });
+  html += "</table>";
+  $("results").innerHTML = html;
+  const done = document.createElement("div");
+  done.id = "core-done";
+  document.body.appendChild(done);
+  setStatus("DONE: " + rows.length + " cases");
+  document.title = "CORE-DONE";
+  log("DONE");
+}
+main();
+</script>
+</body>
+</html>

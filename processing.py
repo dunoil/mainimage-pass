@@ -175,6 +175,118 @@ def _trim_to_subject(rgba):
     return bbox
 
 
+# ------------------------------------------------------------------ measure
+NEAR_WHITE = 250  # mirrors static/audit/measure.js NEAR_WHITE
+
+
+def _sample_background_band(rgb, exclude, band_pct=0.08):
+    """Sample the outer band of the image (same geometry as the client
+    sampleBackground: outer 8%, stride targeting about 2000 samples),
+    skipping pixels inside the excluded subject box. Returns the
+    pure / near-white / off-white split of the background."""
+    w, h = rgb.size
+    band = max(2, int(min(w, h) * band_pct))
+    stride = max(1, int(((w * h) / 2000) ** 0.5))
+    px = rgb.load()
+    ex = exclude or (0, 0, 0, 0)
+    pure = near = off = count = 0
+    off_min = 255
+    for y in range(0, h, stride):
+        for x in range(0, w, stride):
+            if not (x < band or x >= w - band or y < band or y >= h - band):
+                continue
+            if ex[0] <= x < ex[2] and ex[1] <= y < ex[3]:
+                continue
+            r, g, b = px[x, y][:3]
+            mn = min(r, g, b)
+            count += 1
+            if r == 255 and g == 255 and b == 255:
+                pure += 1
+            elif mn >= NEAR_WHITE:
+                near += 1
+            else:
+                off += 1
+                if mn < off_min:
+                    off_min = mn
+    if count == 0:
+        return {"sampleCount": 0, "purePct": 0.0, "nearPct": 0.0,
+                "offPct": 0.0, "offMinChannel": 255}
+    return {
+        "sampleCount": count,
+        "purePct": pure / count * 100,
+        "nearPct": near / count * 100,
+        "offPct": off / count * 100,
+        "offMinChannel": off_min if off else 255,
+    }
+
+
+def measure_image(raw_bytes, filename):
+    """Measure the ORIGINAL upload for the Suppression Rescue Audit.
+
+    Runs the same background removal as process_image on a working copy
+    capped at 1200px, then reads the subject bounding box from the alpha
+    mask (solid subject, alpha >= 128) and samples the original image's
+    background band. Returns numbers only: no output file, nothing
+    stored, the upload is discarded after the call.
+
+    Returns dict with:
+      width, height, format, colorMode, method,
+      fill {fillPct, measured, reason},
+      background {sampleCount, purePct, nearPct, offPct, offMinChannel}
+    """
+    src = Image.open(io.BytesIO(raw_bytes))
+    src.load()
+    src_w, src_h = src.size
+    src_format = (src.format or "unknown").upper()
+    mode = src.mode
+    if mode in ("RGB", "RGBA"):
+        color_mode = "RGB"
+    elif mode == "CMYK":
+        color_mode = "CMYK"
+    elif mode in ("L", "LA", "1"):
+        color_mode = "Grayscale"
+    else:
+        color_mode = mode
+
+    work = src
+    ratio = 1.0
+    if max(src_w, src_h) > 1200:
+        ratio = 1200 / max(src_w, src_h)
+        work = src.resize((round(src_w * ratio), round(src_h * ratio)),
+                          Image.LANCZOS)
+    cut, method = remove_background(work)
+    alpha = cut.getchannel("A")
+    # The subject box is the bounding box of ANY mask pixel (alpha > 0).
+    # A solid threshold (alpha >= 128) cuts the model's faint halo and
+    # under-reads by up to 20 points on light products: the sneakers read
+    # 65.2% at 128 but 85.7% at >0, against a true 86.9%. The >0 box
+    # lands within about 1 point of the true fill on the test photos.
+    bbox = alpha.getbbox()
+    if bbox is None:
+        fill = {"fillPct": 0.0, "measured": False,
+                "reason": "background removal found no product in the image."}
+        subject_box = (0, 0, 0, 0)
+    else:
+        bw = bbox[2] - bbox[0]
+        bh = bbox[3] - bbox[1]
+        fill = {"fillPct": max(bw, bh) / max(work.size) * 100,
+                "measured": True, "reason": ""}
+        subject_box = (
+            int(bbox[0] / ratio), int(bbox[1] / ratio),
+            int(bbox[2] / ratio), int(bbox[3] / ratio),
+        )
+    background = _sample_background_band(src.convert("RGB"), subject_box)
+    return {
+        "width": src_w,
+        "height": src_h,
+        "format": src_format,
+        "colorMode": color_mode,
+        "method": method,
+        "fill": fill,
+        "background": background,
+    }
+
+
 def process_image(raw_bytes, filename):
     """Process one uploaded image.
 

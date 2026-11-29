@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>OCR DEBUG</title>
+<style>body{font-family:ui-monospace,monospace;font-size:13px;padding:16px} pre{white-space:pre-wrap}</style>
+</head>
+<body>
+<h1>OCR debug</h1>
+<pre id="log">starting
+</pre>
+<script src="../../static/audit/vendor/tesseract.min.js"></script>
+<script src="../../static/audit/ocr.js"></script>
+<script>
+const $ = (id) => document.getElementById(id);
+function log(m){ $("log").textContent += m + "\n"; }
+
+function drawBadge(){
+  const c = document.createElement("canvas");
+  c.width = 600; c.height = 600;
+  const x = c.getContext("2d");
+  x.fillStyle = "rgb(255,255,255)"; x.fillRect(0,0,600,600);
+  x.fillStyle = "rgb(30,45,90)";
+  x.beginPath(); x.roundRect(120, 180, 360, 240, 40); x.fill();
+  x.fillStyle = "rgb(211,51,51)";
+  x.fillRect(12, 12, 130, 62);
+  x.fillStyle = "#fff";
+  x.font = "bold 34px Arial";
+  x.fillText("SALE", 28, 56);
+  return c;
+}
+
+async function rawRecognize(canvas, label){
+  const res = await Tesseract.recognize(canvas, "eng", {
+    workerPath: "/static/audit/vendor/worker.min.js",
+    corePath: "/static/audit/vendor",
+    langPath: "/static/audit/vendor",
+  });
+  log("--- " + label + " ---");
+  log("raw text: [" + (res.data.text || "").trim().replace(/\s+/g, " ") + "]");
+  (res.data.words || []).forEach(w => {
+    log("word [" + w.text + "] conf=" + (w.confidence || 0).toFixed(0) + " bbox=" + JSON.stringify(w.bbox));
+  });
+}
+
+function invertCanvas(canvas){
+  const c = document.createElement("canvas");
+  c.width = canvas.width; c.height = canvas.height;
+  const x = c.getContext("2d");
+  x.filter = "invert(1)";
+  x.drawImage(canvas, 0, 0);
+  return c;
+}
+
+async function main(){
+  try {
+    const badge = drawBadge();
+    await rawRecognize(badge, "synthetic SALE badge, normal");
+    await rawRecognize(invertCanvas(badge), "synthetic SALE badge, inverted");
+    const im = new Image();
+    im.src = "/static/examples/sneakers-after-with-badge.jpg";
+    await new Promise((res, rej) => { im.onload = res; im.onerror = rej; });
+    const c = document.createElement("canvas");
+    c.width = im.naturalWidth; c.height = im.naturalHeight;
+    c.getContext("2d").drawImage(im, 0, 0);
+    await rawRecognize(c, "sneakers badge photo, normal");
+    await rawRecognize(invertCanvas(c), "sneakers badge photo, inverted");
+  } catch (e) {
+    log("FATAL: " + e.message);
+  }
+  log("DONE");
+  const d = document.createElement("div"); d.id = "debug-done"; document.body.appendChild(d);
+  document.title = "OCR-DEBUG-DONE";
+}
+main();
+</script>
+</body>
+</html>

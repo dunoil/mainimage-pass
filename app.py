@@ -3,10 +3,15 @@ Created 18 Nov 2026 for the Ship or Die $100K Hackathon (all code is new).
 
 Routes:
   GET  /                  landing page + upload tool (templates/index.html)
+  GET  /audit             Suppression Rescue Audit tool (templates/audit.html)
   GET  /privacy           privacy policy (templates/privacy.html)
   GET  /terms             terms of service (templates/terms.html)
   POST /api/process       multipart field "photos" (up to 10 JPG/PNG)
                           -> JSON {job_id, results:[...], download_url}
+  POST /api/audit-measure multipart field "photo" (one JPG/PNG)
+                          -> JSON {width, height, format, colorMode,
+                             method, fill:{...}, background:{...}}
+                          Numbers only; nothing is stored.
   GET  /download/<job_id> ZIP of processed images + report.html
 
 Run:  .venv/bin/python app.py   (port from env PORT, default 8000)
@@ -20,7 +25,7 @@ import zipfile
 
 from flask import Flask, jsonify, request, send_file, render_template
 
-from processing import process_image
+from processing import process_image, measure_image
 from report import build_report
 
 app = Flask(__name__)
@@ -37,6 +42,11 @@ JOBS = {}
 @app.get("/")
 def index():
     return render_template("index.html")
+
+
+@app.get("/audit")
+def audit():
+    return render_template("audit.html")
 
 
 @app.get("/privacy")
@@ -88,6 +98,31 @@ def api_process():
         "download_url": f"/download/{job_id}",
         "results": public_results,
     })
+
+
+@app.post("/api/audit-measure")
+def api_audit_measure():
+    """Suppression Rescue Audit: measure the ORIGINAL upload.
+
+    Multipart field "photo" (one JPG/PNG). Runs the bundled u2netp model
+    on the image and returns numbers only: subject frame fill and the
+    background band split. No output file is produced, nothing is stored,
+    and the upload is discarded after the call. The client falls back to
+    its own pixel measurement when this endpoint is unreachable.
+    """
+    f = request.files.get("photo")
+    if not f or not f.filename:
+        return jsonify({"error": "No photo uploaded. Choose one JPG/PNG photo."}), 400
+    ext = os.path.splitext(f.filename)[1].lower()
+    if ext not in ALLOWED_EXT:
+        return jsonify({"error": f"{ext or 'unknown'} is not supported. Upload JPG or PNG."}), 400
+    try:
+        result = measure_image(f.read(), f.filename)
+    except Exception as e:
+        return jsonify({"error": f"Could not measure the photo: {e}"}), 422
+    finally:
+        gc.collect()
+    return jsonify(result)
 
 
 @app.get("/download/<job_id>")

@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OCR DEBUG 2</title>
+<style>body{font-family:ui-monospace,monospace;font-size:13px;padding:16px} pre{white-space:pre-wrap;overflow-wrap:anywhere;max-width:100%}</style>
+</head>
+<body>
+<h1>OCR debug 2: crops + confidences</h1>
+<pre id="log">starting
+</pre>
+<script src="../../static/audit/vendor/tesseract.min.js"></script>
+<script src="../../static/audit/ocr.js"></script>
+<script>
+const $ = (id) => document.getElementById(id);
+function log(m){ $("log").textContent += m + "\n"; }
+
+async function rawWords(canvas, label){
+  const res = await Tesseract.recognize(canvas, "eng", {
+    workerPath: "/static/audit/vendor/worker.min.js",
+    corePath: "/static/audit/vendor",
+    langPath: "/static/audit/vendor",
+  });
+  const words = (res.data.words || []).map(w => "[" + w.text + "]@" + (w.confidence || 0).toFixed(0)).join(" ");
+  log(label + " raw=[" + (res.data.text || "").trim().replace(/\s+/g, " ") + "]");
+  log(label + " words: " + (words || "(none)"));
+}
+
+function crop(canvas, x0, y0, x1, y1, upscale){
+  const w = x1 - x0, h = y1 - y0;
+  const c = document.createElement("canvas");
+  c.width = Math.round(w * upscale); c.height = Math.round(h * upscale);
+  const x = c.getContext("2d");
+  x.imageSmoothingEnabled = true; x.imageSmoothingQuality = "high";
+  x.drawImage(canvas, x0, y0, w, h, 0, 0, c.width, c.height);
+  return c;
+}
+
+function invert(canvas){
+  const c = document.createElement("canvas");
+  c.width = canvas.width; c.height = canvas.height;
+  const x = c.getContext("2d");
+  x.filter = "invert(1)";
+  x.drawImage(canvas, 0, 0);
+  return c;
+}
+
+function drawBadge(){
+  const c = document.createElement("canvas");
+  c.width = 600; c.height = 600;
+  const x = c.getContext("2d");
+  x.fillStyle = "rgb(255,255,255)"; x.fillRect(0,0,600,600);
+  x.fillStyle = "rgb(30,45,90)";
+  x.beginPath(); x.roundRect(120, 180, 360, 240, 40); x.fill();
+  x.fillStyle = "rgb(211,51,51)";
+  x.fillRect(12, 12, 130, 62);
+  x.fillStyle = "#fff";
+  x.font = "bold 34px Arial";
+  x.fillText("SALE", 28, 56);
+  return c;
+}
+
+async function testCanvas(canvas, name){
+  log("=== " + name + " ===");
+  await rawWords(canvas, name + " whole");
+  const W = canvas.width, H = canvas.height;
+  const side = Math.floor(Math.min(W, H) * 0.18);
+  const corners = [
+    ["top-left", 0, 0, side, side],
+    ["top-right", W - side, 0, W, side],
+    ["bottom-left", 0, H - side, side, H],
+    ["bottom-right", W - side, H - side, W, H],
+  ];
+  for (const [cn, x0, y0, x1, y1] of corners) {
+    const cr = crop(canvas, Math.max(0, x0 - 10), Math.max(0, y0 - 10), Math.min(W, x1 + 10), Math.min(H, y1 + 10), 3);
+    await rawWords(cr, name + " crop " + cn);
+    await rawWords(invert(cr), name + " crop " + cn + " inverted");
+  }
+}
+
+async function main(){
+  try {
+    await testCanvas(drawBadge(), "synthetic SALE badge");
+    const im = new Image();
+    im.src = "/static/examples/sneakers-after-with-badge.jpg";
+    await new Promise((res, rej) => { im.onload = res; im.onerror = rej; });
+    const c = document.createElement("canvas");
+    c.width = im.naturalWidth; c.height = im.naturalHeight;
+    c.getContext("2d").drawImage(im, 0, 0);
+    await testCanvas(c, "sneakers badge photo");
+  } catch (e) {
+    log("FATAL: " + e.message);
+  }
+  log("DONE");
+  const d = document.createElement("div"); d.id = "debug-done"; document.body.appendChild(d);
+  document.title = "OCR-DEBUG2-DONE";
+}
+main();
+</script>
+</body>
+</html>
