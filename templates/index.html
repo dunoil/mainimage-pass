@@ -91,6 +91,13 @@
   .audit-num{font-size:1.6rem;font-weight:800}
   .audit-blocker,.audit-fix{margin:10px 0;color:var(--mut)}
   .audit-note{font-size:.85rem;color:var(--mut);margin:14px 0 0}
+  /* Audit hero card: the audit offer inside the hero, visible on mobile without scrolling */
+  .audit-hero{max-width:720px;margin:26px auto 6px;background:#fff;border:1px solid var(--line);border-radius:18px;padding:20px 22px;text-align:left;box-shadow:0 2px 10px rgba(20,32,43,.04)}
+  .audit-hero h3{margin:0 0 4px;font-size:1.1rem}
+  .audit-hero p{margin:10px 0;color:var(--mut);font-size:.95rem}
+  .audit-hero p strong{color:var(--ink)}
+  .audit-hero .cta{margin-top:6px}
+  .audit-hero-price{text-align:center;font-size:.9rem;margin-bottom:0}
   /* Pricing */
   .plans{display:flex;gap:18px;flex-wrap:wrap;justify-content:center}
   .plan{flex:1;min-width:250px;max-width:330px;border:1px solid var(--line);border-radius:18px;padding:28px 24px;text-align:center;background:#fff}
@@ -113,8 +120,19 @@
   footer a{color:var(--mut)}
   @media (max-width:560px){
     section{padding:36px 0}
-    .hero{padding:32px 0 6px}
+    .bar{padding:10px 0}
+    .hero{padding:20px 0 6px}
+    .hero h1{font-size:1.6rem}
+    .hero p{font-size:.95rem;margin-bottom:14px}
+    .cta{padding:12px 26px;font-size:1rem;min-height:48px}
     .hcta{padding:9px 14px;font-size:.88rem}
+    .chips{display:grid;grid-template-columns:1fr 1fr;gap:8px;max-width:430px;margin:14px auto 4px}
+    .chip{font-size:.8rem;padding:6px 10px;text-align:center}
+    .mob-hide{display:none}
+    .audit-hero{margin-top:18px;padding:14px 16px}
+    .audit-hero h3{font-size:1rem}
+    .audit-hero p{font-size:.9rem;margin:8px 0}
+    .audit-hero .cta{padding:12px 24px;min-height:48px}
     .drop{padding:28px 14px 24px}
     .navlink{display:none}
   }
@@ -126,14 +144,20 @@
 
 <div class="hero wrap">
   <h1>Suppressed listing?<br>Get your main image <em>compliant today.</em></h1>
-  <p>Upload raw product photos. We strip the background, place your product on pure white at 2000px, and check every Amazon main image rule, with a PASS/FAIL preflight report for each photo.</p>
+  <p>Upload raw product photos. We strip the background, place your product on pure white at 2000px<span class="mob-hide">, and check every Amazon main image rule, with a PASS/FAIL preflight report for each photo</span>.</p>
   <a class="cta" href="#tool">Check my photos free &darr;</a>
   <div class="chips">
     <span class="chip"><b>&#10003;</b> Pure white RGB(255,255,255)</span>
     <span class="chip"><b>&#10003;</b> 2000 x 2000 JPEG</span>
     <span class="chip"><b>&#10003;</b> Per photo PASS/FAIL report</span>
     <span class="chip"><b>&#10003;</b> No subscription, pay once</span>
-    <a class="chip" href="/audit" style="text-decoration:none;color:var(--ink)"><b>&#10003;</b> Suppression Audit from $3</a>
+  </div>
+
+  <div class="audit-hero">
+    <h3>Suppression Rescue Audit <span class="badge2 b-FAIL">SAMPLE 6/10 FAIL</span></h3>
+    <p><strong>First blocker:</strong> a 50% OFF badge on the main image. Remove it, re-upload clean, and the same listing re-scored 8/10.</p>
+    <div style="text-align:center"><a class="cta" href="/audit">Run the audit, $3</a></div>
+    <p class="audit-hero-price">$3 per listing, or $9 for 5 listings ($1.80 each). One payment, no subscription.</p>
   </div>
 
   <div class="pair">
