@@ -150,7 +150,12 @@ async function main(){
     rows.push(await runCase("C: synthetic beige bg", drawSynthetic("beige"), GOOD_TITLE, GOOD_BULLETS, GOOD_ATTRS, false));
 
     const real = [
-      ["D: processed PASS photo", "/test-evidence/output_main_2000.jpg", MUG_TITLE, MUG_BULLETS, MUG_ATTRS, true],
+      /* D is the product's clean sample: a real processed mug photo,
+       * reframed so the mug fills 88.9% of the frame (round 4 judge
+       * F6: the previous control was a flat illustration, not a
+       * photo). It must PASS on the fallback path too, unlike the
+       * illustration, whose fallback fill sat near the line. */
+      ["D: real mug PASS photo", "/static/examples/clean-sample.jpg", MUG_TITLE, MUG_BULLETS, MUG_ATTRS, true],
       ["E: beige mug photo", "/test-evidence/input_mug_beige.jpg", MUG_TITLE, MUG_BULLETS, MUG_ATTRS, false],
       ["F: sneakers with badge", "/static/examples/sneakers-after-with-badge.jpg", GOOD_TITLE, GOOD_BULLETS, GOOD_ATTRS, true],
     ];
