@@ -6,7 +6,7 @@ go-ahead after the judge says the audit is ready to ship.
 ## Product 1: Single listing audit
 
 - Name: Suppression Rescue Audit, Single Listing
-- Price: $12.00, one-time, no subscription
+- Price: $3.00, one-time, no subscription
 - What the buyer gets: the full 10-rule audit on one listing (main image,
   title, bullet points, brand, color, size), the first blocker named with
   its exact fix, the fix checklist in revenue order, one-click title fixes,
@@ -22,9 +22,9 @@ go-ahead after the judge says the audit is ready to ship.
 ## Product 2: Five listing audits
 
 - Name: Suppression Rescue Audit, 5 Listings
-- Price: $29.00, one-time, no subscription
+- Price: $9.00, one-time, no subscription
 - What the buyer gets: everything in Single, for 5 listings, any time.
-  $5.80 per listing, a $31 saving against 5 singles.
+  $1.80 per listing, a $6 saving against 5 singles.
 - Delivery: same as Single, five audit runs.
 
 ## Checkout notes
@@ -43,4 +43,4 @@ go-ahead after the judge says the audit is ready to ship.
 - Data cost per audit: $0.00 in v1. The image is measured on MainImage's
   own server with the bundled model, and the text is read in the buyer's
   browser. No AIsa calls, no paid services.
-- Margin: $12.00 per single audit, $29.00 per 5-pack, minus Creem fees.
+- Margin: $3.00 per single audit, $9.00 per 5-pack, minus Creem fees.

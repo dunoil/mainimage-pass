@@ -23,7 +23,7 @@ from "my sales stopped and I don't know why" to "rule X, fix Y, in this order".
 - Output: one-page audit with a per-rule verdict (PASS / FAIL) and the exact fix
   for each failure, plus a fix checklist ordered by revenue impact. Printable and
   downloadable.
-- Price: $12 per listing, $29 for a 5-listing pack. v1 data cost $0.00 (pure
+- Price: $3 per listing, $9 for a 5-listing pack. Cut from $12/$29 by Duan decision 30 Nov 2026. v1 data cost $0.00 (pure
   rules engine, no API calls).
 - v2 (NOT in this build): ASIN prefill from live data via AIsa listings
   ($0.10 per prefill).
