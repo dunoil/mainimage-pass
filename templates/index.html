@@ -83,6 +83,14 @@
   .check .tick{color:var(--green);font-weight:800;font-size:1.15rem;line-height:1.4}
   .check h3{margin:0 0 3px;font-size:1rem}
   .check p{margin:0;color:var(--mut);font-size:.9rem}
+  /* Audit */
+  #audit{background:var(--bg);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+  .audit-sample{max-width:680px;margin:0 auto;background:#fff;border:1px solid var(--line);border-radius:18px;padding:22px 24px;text-align:left}
+  .audit-sample strong{color:var(--ink)}
+  .audit-score{display:flex;align-items:center;gap:10px}
+  .audit-num{font-size:1.6rem;font-weight:800}
+  .audit-blocker,.audit-fix{margin:10px 0;color:var(--mut)}
+  .audit-note{font-size:.85rem;color:var(--mut);margin:14px 0 0}
   /* Pricing */
   .plans{display:flex;gap:18px;flex-wrap:wrap;justify-content:center}
   .plan{flex:1;min-width:250px;max-width:330px;border:1px solid var(--line);border-radius:18px;padding:28px 24px;text-align:center;background:#fff}
@@ -125,6 +133,7 @@
     <span class="chip"><b>&#10003;</b> 2000 x 2000 JPEG</span>
     <span class="chip"><b>&#10003;</b> Per photo PASS/FAIL report</span>
     <span class="chip"><b>&#10003;</b> No subscription, pay once</span>
+    <a class="chip" href="/audit" style="text-decoration:none;color:var(--ink)"><b>&#10003;</b> Suppression Audit from $3</a>
   </div>
 
   <div class="pair">
@@ -151,6 +160,23 @@
     </div>
     <p class="free-note">The preflight is free: you see every check result for every photo.</p>
     <div id="results"></div>
+  </div>
+</section>
+
+<section id="audit">
+  <div class="wrap">
+    <h2>Listing suppressed? Find the exact blocker.</h2>
+    <p class="sub">The free preflight above checks your photos. The Suppression Rescue Audit checks the whole listing: main image, title, and bullets. Ten rules, one verdict each, the first blocker named with its fix.</p>
+    <div class="audit-sample">
+      <div class="audit-score"><span class="audit-num">6/10</span><span class="badge2 b-FAIL">FAIL</span></div>
+      <p class="audit-blocker"><strong>First blocker:</strong> a 50% OFF badge on the main image. Amazon treats it as promotional text.</p>
+      <p class="audit-fix"><strong>The fix:</strong> remove the badge and re-upload a clean main image. The same sample re-scored 8/10 after one fix.</p>
+      <p class="audit-note">Sample report from a real listing run through the audit.</p>
+    </div>
+    <div class="actions" style="margin-top:22px">
+      <a class="cta" href="/audit">Run the Suppression Audit</a>
+    </div>
+    <p class="free-note">$3 per listing, or $9 for 5 listings ($1.80 each). One payment, no subscription.</p>
   </div>
 </section>
 
