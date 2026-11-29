@@ -93,6 +93,21 @@
   .check-row .apply-btn{flex:none;margin-top:2px}
   .limits{margin:22px 0 0;color:var(--mut);font-size:.92rem}
   .limits li{margin:4px 0}
+  /* Pack */
+  .pack-slot{border:1px solid var(--line);border-radius:14px;padding:14px 18px;margin:10px 0;background:#fff}
+  .pack-slot summary{font-weight:700;cursor:pointer;min-height:44px;display:flex;align-items:center}
+  .pack-slot .fields{margin-top:14px}
+  .pack-table{border-collapse:collapse;width:100%;margin:16px 0;background:#fff}
+  .pack-table td,.pack-table th{border:1px solid var(--line);padding:10px 12px;text-align:left;font-size:.92rem;vertical-align:middle}
+  .pack-table th{background:var(--bg)}
+  /* History */
+  .history-list{display:flex;flex-direction:column;gap:10px}
+  .history-row{display:flex;gap:14px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px 16px}
+  .history-thumb{width:64px;height:64px;object-fit:cover;border-radius:10px;flex:none;border:1px solid var(--line)}
+  .history-body{flex:1;min-width:0}
+  .history-name{font-weight:700;overflow-wrap:anywhere}
+  .history-meta{color:var(--mut);font-size:.9rem;margin-top:2px}
+  .history-row .ghost{flex:none;margin-top:0}
   .report-actions{text-align:center;margin-top:22px;display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
   .report-actions .btn{max-width:300px}
   /* Rules grid */
@@ -215,6 +230,34 @@
         <button class="btn" id="downloadBtn" type="button">Download the report</button>
         <button class="ghost" id="printBtn" type="button">Print the report</button>
       </div>
+    </div>
+  </div>
+</section>
+
+<section id="pack">
+  <div class="wrap">
+    <h2>Audit 5 listings at once</h2>
+    <p class="sub">The 5-pack, $29. Fill in up to five listings, press Run the pack, and get one combined checklist. Open any row in the main tool to fix it.</p>
+    <div id="packSlots"></div>
+    <div class="actions">
+      <button class="btn" id="runPackBtn" type="button">Run the pack</button>
+    </div>
+    <div id="packResults" style="display:none;margin-top:28px">
+      <h3 style="text-align:center">Pack results</h3>
+      <div style="overflow-x:auto">
+      <table class="pack-table" id="packTable"></table>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="history" style="background:var(--bg);border-top:1px solid var(--line);border-bottom:1px solid var(--line)">
+  <div class="wrap">
+    <h2>Past audits</h2>
+    <p class="sub">Kept in your browser only. Load the inputs from an earlier audit to re-run it after fixing the photo.</p>
+    <div id="historyList" class="history-list"></div>
+    <div class="actions">
+      <button class="ghost" id="clearHistoryBtn" type="button">Clear history</button>
     </div>
   </div>
 </section>

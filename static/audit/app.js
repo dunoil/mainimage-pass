@@ -181,19 +181,17 @@
   }
 
   /* ----------------------------------------------------------------- run */
-  function runAudit() {
-    if (!state.canvas) {
-      setProgress("Upload a photo first.");
-      return;
-    }
-    $("runBtn").disabled = true;
-    $("results").style.display = "none";
-    setProgress("Measuring your photo on our server...");
-
-    var serverP = measureOnServer(state.photoFile)
+  /* One audit run, shared by the single audit and the pack flow.
+   * photoFile: the uploaded File. canvas: the loaded image canvas.
+   * inputs: {title, bullets, attrs}. onStep(msg): progress readout.
+   * Resolves to {audit, photoName, serverImage, lastBrowserImage, ocr,
+   * measuredBy}. Nothing is stored anywhere. */
+  function runOneAudit(photoFile, canvas, inputs, onStep) {
+    onStep("Measuring your photo on our server...");
+    var result = { photoName: photoFile.name, measuredBy: "server" };
+    var serverP = measureOnServer(photoFile)
       .then(function (m) {
-        state.measuredBy = "server";
-        state.serverImage = m;
+        result.serverImage = m;
         return {
           background: m.background,
           fill: {
@@ -209,13 +207,13 @@
         };
       })
       .catch(function () {
-        state.measuredBy = "browser";
-        state.serverImage = null;
-        state.lastBrowserImage = measureInBrowser(state.canvas);
-        return state.lastBrowserImage;
+        result.measuredBy = "browser";
+        result.serverImage = null;
+        result.lastBrowserImage = measureInBrowser(canvas);
+        return result.lastBrowserImage;
       });
 
-    serverP
+    return serverP
       .then(function (image) {
         /* Overlay gate: on a non-white background the region finder
          * flags background texture and OCR reads it as words. Skip the
@@ -225,7 +223,7 @@
           !image.background.sampleCount ||
           (image.background.offPct || 0) > 20;
         if (bgTooDirty) {
-          setProgress("Background is not white, so the overlay check is skipped until the background is fixed...");
+          onStep("Background is not white, so the overlay check is skipped until the background is fixed...");
           return {
             image: image,
             ocr: {
@@ -238,25 +236,21 @@
             },
           };
         }
-        setProgress("Reading text on the photo (badges, stamps, watermarks)...");
-        var full = canvasImageData(state.canvas, 800);
-        return AuditOCR.readOverlay(state.canvas, full.img, AuditMeasure).then(
+        onStep("Reading text on the photo (badges, stamps, watermarks)...");
+        var full = canvasImageData(canvas, 800);
+        return AuditOCR.readOverlay(canvas, full.img, AuditMeasure).then(
           function (ocrRes) {
             return { image: image, ocr: ocrRes };
           }
         );
       })
       .then(function (parts) {
-        setProgress("Checking the title, bullets and attributes...");
-        state.ocr = parts.ocr;
-        var audit = AuditEngine.runAudit({
-          title: $("titleInput").value,
-          bullets: $("bulletsInput").value,
-          attrs: {
-            brand: $("brandInput").value,
-            color: $("colorInput").value,
-            size: $("sizeInput").value,
-          },
+        onStep("Checking the title, bullets and attributes...");
+        result.ocr = parts.ocr;
+        result.audit = AuditEngine.runAudit({
+          title: inputs.title,
+          bullets: inputs.bullets,
+          attrs: inputs.attrs,
           image: {
             background: parts.image.background,
             fill: parts.image.fill,
@@ -267,9 +261,39 @@
             colorMode: parts.image.colorMode,
           },
         });
-        state.audit = audit;
+        return result;
+      });
+  }
+
+  function mainInputs() {
+    return {
+      title: $("titleInput").value,
+      bullets: $("bulletsInput").value,
+      attrs: {
+        brand: $("brandInput").value,
+        color: $("colorInput").value,
+        size: $("sizeInput").value,
+      },
+    };
+  }
+
+  function runAudit() {
+    if (!state.canvas) {
+      setProgress("Upload a photo first.");
+      return;
+    }
+    $("runBtn").disabled = true;
+    $("results").style.display = "none";
+    runOneAudit(state.photoFile, state.canvas, mainInputs(), setProgress)
+      .then(function (r) {
+        state.audit = r.audit;
+        state.ocr = r.ocr;
+        state.serverImage = r.serverImage;
+        state.lastBrowserImage = r.lastBrowserImage || null;
+        state.measuredBy = r.measuredBy;
         hideProgress();
         renderResults();
+        saveHistoryEntry(r, state.canvas, mainInputs());
         $("runBtn").disabled = false;
       })
       .catch(function (e) {
@@ -602,6 +626,336 @@
     a.remove();
   }
 
+  /* ------------------------------------------------------- pack flow */
+  /* The 5-listing pack: five audits in one session with a combined
+   * checklist. One seam: the #pack section in audit.html plus the
+   * functions in this block. Cut hint: delete the #pack section and
+   * this block; the single audit keeps working. Hide it with
+   * ?noextras=1. */
+  var packResults = []; // [{result, file, canvas, inputs}]
+
+  function fileToCanvas(file) {
+    return new Promise(function (resolve, reject) {
+      var url = URL.createObjectURL(file);
+      var img = new Image();
+      img.onload = function () {
+        var c = document.createElement("canvas");
+        c.width = img.naturalWidth;
+        c.height = img.naturalHeight;
+        c.getContext("2d").drawImage(img, 0, 0);
+        resolve(c);
+      };
+      img.onerror = function () {
+        reject(new Error("Could not read " + file.name));
+      };
+      img.src = url;
+    });
+  }
+
+  function buildPackSlots() {
+    var box = $("packSlots");
+    for (var i = 0; i < 5; i++) {
+      (function (n) {
+        var d = document.createElement("details");
+        d.className = "pack-slot";
+        if (n === 0) d.open = true;
+        var sum = document.createElement("summary");
+        sum.textContent = "Listing " + (n + 1);
+        d.appendChild(sum);
+        var grid = document.createElement("div");
+        grid.className = "fields";
+        function field(label, id, type, ph) {
+          var f = document.createElement("div");
+          f.className = "field" + (type === "textarea" ? " full" : "");
+          var l = document.createElement("label");
+          l.textContent = label;
+          var inp =
+            type === "textarea"
+              ? document.createElement("textarea")
+              : document.createElement("input");
+          inp.id = id;
+          if (type !== "textarea") inp.type = type;
+          if (ph) inp.placeholder = ph;
+          f.appendChild(l);
+          f.appendChild(inp);
+          return f;
+        }
+        var photoWrap = document.createElement("div");
+        photoWrap.className = "field full";
+        var pl = document.createElement("label");
+        pl.textContent = "Photo (JPG or PNG)";
+        var pin = document.createElement("input");
+        pin.type = "file";
+        pin.id = "packPhoto" + n;
+        pin.accept = ".jpg,.jpeg,.png";
+        photoWrap.appendChild(pl);
+        photoWrap.appendChild(pin);
+        grid.appendChild(photoWrap);
+        grid.appendChild(field("Title", "packTitle" + n, "text", "Listing title as it appears on Amazon"));
+        grid.appendChild(field("Bullets (one per line)", "packBullets" + n, "textarea", ""));
+        grid.appendChild(field("Brand", "packBrand" + n, "text", ""));
+        grid.appendChild(field("Color", "packColor" + n, "text", ""));
+        grid.appendChild(field("Size", "packSize" + n, "text", ""));
+        d.appendChild(grid);
+        box.appendChild(d);
+      })(i);
+    }
+  }
+
+  function collectPackSlots() {
+    var slots = [];
+    for (var i = 0; i < 5; i++) {
+      var file = $("packPhoto" + i).files[0];
+      if (!file) continue;
+      slots.push({
+        index: i,
+        file: file,
+        inputs: {
+          title: $("packTitle" + i).value,
+          bullets: $("packBullets" + i).value,
+          attrs: {
+            brand: $("packBrand" + i).value,
+            color: $("packColor" + i).value,
+            size: $("packSize" + i).value,
+          },
+        },
+      });
+    }
+    return slots;
+  }
+
+  function runPack() {
+    var slots = collectPackSlots();
+    if (!slots.length) {
+      setProgress("Add a photo to at least one listing first.");
+      return;
+    }
+    $("runPackBtn").disabled = true;
+    $("packResults").style.display = "none";
+    packResults = [];
+    var chain = Promise.resolve();
+    slots.forEach(function (slot) {
+      chain = chain.then(function () {
+        setProgress(
+          "Auditing listing " + (slot.index + 1) + " of " + slots.length + ": " + slot.file.name
+        );
+        return fileToCanvas(slot.file).then(function (canvas) {
+          return runOneAudit(slot.file, canvas, slot.inputs, function () {}).then(
+            function (r) {
+              packResults.push({ result: r, file: slot.file, canvas: canvas, inputs: slot.inputs });
+              saveHistoryEntry(r, canvas, slot.inputs);
+            }
+          );
+        });
+      });
+    });
+    chain
+      .then(function () {
+        hideProgress();
+        renderPackResults();
+        $("runPackBtn").disabled = false;
+      })
+      .catch(function (e) {
+        setProgress(
+          "The pack audit stopped: " + (e && e.message ? e.message : e)
+        );
+        $("runPackBtn").disabled = false;
+      });
+  }
+
+  function firstBlockerName(audit) {
+    for (var i = 0; i < audit.verdicts.length; i++) {
+      var v = audit.verdicts[i];
+      if (v.status === "FAIL" || v.status === "UNMEASURED") return v.name;
+    }
+    return "";
+  }
+
+  function renderPackResults() {
+    var box = $("packResults");
+    box.style.display = "block";
+    var table = $("packTable");
+    table.innerHTML = "";
+    var head = document.createElement("tr");
+    ["Listing", "Score", "Overall", "First blocker", ""].forEach(function (h) {
+      var th = document.createElement("th");
+      th.textContent = h;
+      head.appendChild(th);
+    });
+    table.appendChild(head);
+    packResults.forEach(function (pr, i) {
+      var a = pr.result.audit;
+      var tr = document.createElement("tr");
+      function cell(text) {
+        var td = document.createElement("td");
+        td.textContent = text;
+        return td;
+      }
+      tr.appendChild(cell(pr.file.name));
+      tr.appendChild(cell(a.score + "/" + a.total));
+      tr.appendChild(cell(a.overall));
+      tr.appendChild(cell(firstBlockerName(a) || "None. Ready to upload."));
+      var td = document.createElement("td");
+      var btn = document.createElement("button");
+      btn.className = "apply-btn";
+      btn.type = "button";
+      btn.textContent = "Open in the main tool";
+      btn.onclick = function () {
+        loadPackSlot(i);
+      };
+      td.appendChild(btn);
+      tr.appendChild(td);
+      table.appendChild(tr);
+    });
+    box.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+
+  function loadPackSlot(i) {
+    var pr = packResults[i];
+    if (!pr) return;
+    state.photoFile = pr.file;
+    state.photoName = pr.file.name;
+    state.canvas = pr.canvas;
+    state.audit = pr.result.audit;
+    state.ocr = pr.result.ocr;
+    state.serverImage = pr.result.serverImage;
+    state.lastBrowserImage = pr.result.lastBrowserImage || null;
+    state.measuredBy = pr.result.measuredBy;
+    var prev = $("preview");
+    prev.src = URL.createObjectURL(pr.file);
+    prev.style.display = "block";
+    $("previewName").textContent =
+      pr.file.name + "  " + pr.canvas.width + "x" + pr.canvas.height + "px";
+    $("titleInput").value = pr.inputs.title;
+    $("bulletsInput").value = pr.inputs.bullets;
+    $("brandInput").value = pr.inputs.attrs.brand;
+    $("colorInput").value = pr.inputs.attrs.color;
+    $("sizeInput").value = pr.inputs.attrs.size;
+    $("runBtn").disabled = false;
+    renderResults();
+  }
+
+  /* ---------------------------------------------------------- history */
+  /* Past audits, kept in the browser only (localStorage, newest first,
+   * 10 entries). One seam: the #history section plus this block. Cut
+   * hint: delete the #history section and this block. Hide it with
+   * ?noextras=1. */
+  var HISTORY_KEY = "mip-audit-history";
+  var HISTORY_MAX = 10;
+
+  function readHistory() {
+    try {
+      return JSON.parse(localStorage.getItem(HISTORY_KEY) || "[]");
+    } catch (e) {
+      return [];
+    }
+  }
+
+  function saveHistoryEntry(result, canvas, inputs) {
+    if (!result || !result.audit) return;
+    var thumb = "";
+    try {
+      var scale = Math.min(1, 200 / Math.max(canvas.width, canvas.height));
+      var c = document.createElement("canvas");
+      c.width = Math.max(8, Math.round(canvas.width * scale));
+      c.height = Math.max(8, Math.round(canvas.height * scale));
+      c.getContext("2d").drawImage(canvas, 0, 0, c.width, c.height);
+      thumb = c.toDataURL("image/jpeg", 0.7);
+    } catch (e) {
+      thumb = "";
+    }
+    var list = readHistory();
+    list.unshift({
+      date: new Date().toISOString(),
+      photoName: result.photoName,
+      score: result.audit.score,
+      total: result.audit.total,
+      overall: result.audit.overall,
+      topBlocker: firstBlockerName(result.audit),
+      title: inputs.title,
+      bullets: inputs.bullets,
+      attrs: inputs.attrs,
+      thumb: thumb,
+    });
+    try {
+      localStorage.setItem(HISTORY_KEY, JSON.stringify(list.slice(0, HISTORY_MAX)));
+    } catch (e) {
+      /* Storage full or blocked: history is a convenience, not the audit. */
+    }
+    renderHistory();
+  }
+
+  function renderHistory() {
+    var box = $("history");
+    if (!box) return;
+    var list = readHistory();
+    var el = $("historyList");
+    el.innerHTML = "";
+    if (!list.length) {
+      el.textContent = "No audits yet. Run the audit above and it will appear here.";
+      return;
+    }
+    list.forEach(function (entry, i) {
+      var row = document.createElement("div");
+      row.className = "history-row";
+      if (entry.thumb) {
+        var img = document.createElement("img");
+        img.src = entry.thumb;
+        img.alt = "";
+        img.className = "history-thumb";
+        row.appendChild(img);
+      }
+      var body = document.createElement("div");
+      body.className = "history-body";
+      var name = document.createElement("div");
+      name.className = "history-name";
+      name.textContent = entry.photoName;
+      var meta = document.createElement("div");
+      meta.className = "history-meta";
+      meta.textContent =
+        entry.score +
+        "/" +
+        entry.total +
+        "  |  " +
+        entry.overall +
+        (entry.topBlocker ? "  |  " + entry.topBlocker : "  |  All clear") +
+        "  |  " +
+        new Date(entry.date).toLocaleString();
+      body.appendChild(name);
+      body.appendChild(meta);
+      row.appendChild(body);
+      var btn = document.createElement("button");
+      btn.className = "ghost";
+      btn.type = "button";
+      btn.textContent = "Load inputs";
+      btn.onclick = function () {
+        loadHistoryEntry(i);
+      };
+      row.appendChild(btn);
+      el.appendChild(row);
+    });
+  }
+
+  function loadHistoryEntry(i) {
+    var entry = readHistory()[i];
+    if (!entry) return;
+    $("titleInput").value = entry.title || "";
+    $("bulletsInput").value = entry.bullets || "";
+    $("brandInput").value = (entry.attrs && entry.attrs.brand) || "";
+    $("colorInput").value = (entry.attrs && entry.attrs.color) || "";
+    $("sizeInput").value = (entry.attrs && entry.attrs.size) || "";
+    setProgress("Inputs loaded from " + entry.photoName + ". Re-select the photo and press Run audit.");
+    document.getElementById("tool").scrollIntoView({ behavior: "smooth" });
+    setTimeout(hideProgress, 3000);
+  }
+
+  function clearHistory() {
+    try {
+      localStorage.removeItem(HISTORY_KEY);
+    } catch (e) {}
+    renderHistory();
+  }
+
   /* -------------------------------------------------------------- sample */
   function loadSample(url, filename, title, bullets, attrs) {
     setProgress("Loading the sample listing...");
@@ -681,6 +1035,17 @@
     $("runBtn").addEventListener("click", runAudit);
     $("sampleBtn").addEventListener("click", loadBadSample);
     $("cleanSampleBtn").addEventListener("click", loadCleanSample);
+    if (new URLSearchParams(window.location.search).get("noextras") === "1") {
+      var pack = $("pack");
+      if (pack) pack.style.display = "none";
+      var hist = $("history");
+      if (hist) hist.style.display = "none";
+    } else {
+      buildPackSlots();
+      $("runPackBtn").addEventListener("click", runPack);
+      $("clearHistoryBtn").addEventListener("click", clearHistory);
+      renderHistory();
+    }
     $("downloadBtn").addEventListener("click", downloadReport);
     $("printBtn").addEventListener("click", function () {
       window.print();
