@@ -350,6 +350,19 @@
     });
   }
 
+  /* The kicker breaks at the pipe, never mid-phrase: each part is an
+   * inline-block span that cannot wrap inside itself. */
+  function setKicker(text) {
+    var el = $("heroKicker");
+    el.innerHTML = "";
+    text.split("  |  ").forEach(function (part, i, parts) {
+      var s = document.createElement("span");
+      s.className = "kicker-part";
+      s.textContent = i < parts.length - 1 ? part + "  |" : part;
+      el.appendChild(s);
+    });
+  }
+
   function renderResults() {
     var audit = state.audit;
     var box = $("results");
@@ -405,8 +418,7 @@
           : first.severity === "improvement"
             ? "IMPROVEMENT"
             : "BLOCKER";
-      $("heroKicker").textContent =
-        kind + " 1 OF " + blockers.length + "  |  FIX THIS FIRST";
+      setKicker(kind + " 1 OF " + blockers.length + "  |  FIX THIS FIRST");
       $("heroRule").textContent = meta.name;
       $("heroEvidence").textContent = first.evidence;
       $("heroFix").textContent = meta.fix;
