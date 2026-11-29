@@ -156,9 +156,14 @@
   .history-row{display:flex;gap:14px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px 16px}
   .history-thumb{width:64px;height:64px;object-fit:cover;border-radius:10px;flex:none;border:1px solid var(--line)}
   .history-body{flex:1;min-width:0}
-  .history-name{font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .history-name{font-weight:700;overflow-wrap:anywhere}
   .history-meta{color:var(--mut);font-size:.9rem;margin-top:2px}
-  .history-blocker{color:var(--mut);font-size:.9rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  /* The blocker wraps onto as many lines as it needs: as a single
+   * ellipsized line it was cut mid-word on a phone (the first-blocker
+   * sentence is long), and the clipped text read as a spill at
+   * 280-430px in the final matrix. The filename wraps the same way
+   * instead of ellipsizing. A taller card beats a cut-off verdict. */
+  .history-blocker{color:var(--mut);font-size:.9rem;overflow-wrap:break-word}
   .history-row .ghost{flex:none;margin-top:0}
   /* On a phone a history row squeezes thumbnail, text and button
    * side by side until the filename breaks mid-word and the row is
