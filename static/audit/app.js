@@ -49,6 +49,68 @@
     $("progress").style.display = "none";
   }
 
+  /* Run steps: the three phases of one audit, checked off as they
+   * finish. The steps map 1:1 to the phases in runOneAudit, so the
+   * choreography is honest, not decoration. */
+  var STEP_LABELS = [
+    "Measuring your photo",
+    "Reading text on the photo",
+    "Checking the title, bullets and attributes",
+  ];
+  function showSteps() {
+    var box = $("steps");
+    box.style.display = "block";
+    box.querySelectorAll(".step").forEach(function (el, i) {
+      el.className = "step";
+      el.querySelector(".step-mark").textContent = "○";
+      el.querySelector(".step-note").textContent = "";
+    });
+    stepActive(1);
+  }
+  function hideSteps() {
+    $("steps").style.display = "none";
+  }
+  function stepEl(n) {
+    return document.querySelector('.step[data-step="' + n + '"]');
+  }
+  function stepActive(n) {
+    var el = stepEl(n);
+    if (!el) return;
+    el.classList.add("active");
+    el.querySelector(".step-mark").textContent = "…";
+  }
+  function stepDone(n) {
+    var el = stepEl(n);
+    if (!el) return;
+    el.classList.remove("active");
+    el.classList.add("done");
+    el.querySelector(".step-mark").textContent = "✓";
+  }
+  function stepSkipped(n, note) {
+    var el = stepEl(n);
+    if (!el) return;
+    el.classList.add("skipped");
+    el.querySelector(".step-mark").textContent = "—";
+    el.querySelector(".step-note").textContent = note || "";
+  }
+  /* Maps runOneAudit progress messages to the step checklist. */
+  function stepProgress(msg) {
+    if (msg.indexOf("Measuring") === 0) {
+      showSteps();
+    } else if (msg.indexOf("Background is not white") === 0) {
+      stepDone(1);
+      stepSkipped(2, "Skipped: background is not white");
+      stepActive(3);
+    } else if (msg.indexOf("Reading text") === 0) {
+      stepDone(1);
+      stepActive(2);
+    } else if (msg.indexOf("Checking") === 0) {
+      var s2 = stepEl(2);
+      if (s2 && !s2.classList.contains("skipped")) stepDone(2);
+      stepActive(3);
+    }
+  }
+
   /* ------------------------------------------------------------ photo in */
   function loadPhotoFile(file) {
     if (!file) return;
@@ -284,19 +346,23 @@
     }
     $("runBtn").disabled = true;
     $("results").style.display = "none";
-    runOneAudit(state.photoFile, state.canvas, mainInputs(), setProgress)
+    hideProgress();
+    runOneAudit(state.photoFile, state.canvas, mainInputs(), stepProgress)
       .then(function (r) {
         state.audit = r.audit;
         state.ocr = r.ocr;
         state.serverImage = r.serverImage;
         state.lastBrowserImage = r.lastBrowserImage || null;
         state.measuredBy = r.measuredBy;
-        hideProgress();
+        stepDone(3);
+        /* Let the completed checklist land before the results appear. */
+        setTimeout(hideSteps, 600);
         renderResults();
         saveHistoryEntry(r, state.canvas, mainInputs());
         $("runBtn").disabled = false;
       })
       .catch(function (e) {
+        hideSteps();
         setProgress(
           "The audit could not run: " + (e && e.message ? e.message : e)
         );
@@ -454,10 +520,11 @@
     /* Checklist, in revenue order. */
     var list = $("checklist");
     list.innerHTML = "";
-    verdicts.forEach(function (v) {
+    verdicts.forEach(function (v, i) {
       var meta = ruleMeta(v.ruleId);
       var row = document.createElement("div");
       row.className = "check-row " + v.status;
+      row.style.animationDelay = Math.min(i * 50, 450) + "ms";
       var badge = document.createElement("span");
       badge.className = "check-badge " + v.status;
       badge.textContent = v.status;
