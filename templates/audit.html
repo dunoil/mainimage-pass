@@ -226,14 +226,20 @@
   /* The printed report opens with its own heading, not the tool's
    * marketing header: the tool heading and sub hide in print and a
    * report title with the date and rules stamp prints instead.
-   * Found by the round 4 judge (F8). */
+   * Found by the round 4 judge (F8), reopened by the round 5 judge
+   * (F2): the hide was "#tool h2", which also hid the print-head h2
+   * because #results sits inside #tool, so the title never printed.
+   * The hide is now scoped to the tool heading alone, the print head
+   * is exempted explicitly, and the photo, filename, progress line,
+   * run steps and apply buttons hide too: all dead on paper. */
   .print-head{display:none}
   @media print{
-    header,.hero,#tool h2,#tool .sub,#tool .fields,#tool .actions,#tool .drop,#checks,#pricing,#faq,footer,#reportActions,#sampleBtn,#cleanSampleBtn,#pack,#history{display:none !important}
+    header,.hero,#tool > .wrap > h2,#tool > .wrap > .sub,#tool .fields,#tool .actions,#tool .drop,#tool #preview,#tool #previewName,#tool #progress,#tool #steps,#tool .apply-btn,#checks,#pricing,#faq,footer,#reportActions,#sampleBtn,#cleanSampleBtn,#pack,#history{display:none !important}
     body{background:#fff}
     section{padding:0}
     #results{display:block !important;margin-top:0}
     .print-head{display:block !important;margin-bottom:16px}
+    #tool .print-head h2{display:block !important}
     .print-head h2{font-size:1.4rem;text-align:left;margin:0 0 4px}
     .print-head p{color:var(--mut);font-size:.9rem;margin:0}
     .gauge-panel,.hero-block,.check-row{break-inside:avoid}

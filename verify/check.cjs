@@ -49,6 +49,14 @@ var MAX_BG_OFF_PCT = 2;
 var BG_HARD_FLOOR = 180;
 var MAX_BG_OFF_DARK_PCT = 0.5;
 var OVERLAY_BG_OFF_LIMIT = 20;
+/* The gated-overlay fixes, mirrored from static/audit/engine.js: a
+ * verdict's fix is the fix for its situation, not always the rule's
+ * default. If these drift from the engine, P5 fails loudly, which is
+ * the point. Round 5 judge, F4. */
+var OVERLAY_GATE_FIX =
+  "Fix the background first, then re-run the audit to check for overlays.";
+var OVERLAY_EYE_FIX =
+  "Check by eye that no text, badge, logo or watermark sits on the image.";
 
 /* Words are counted the way Amazon counts them, and the way the fixer
  * counts them: a possessive "'s" belongs to its word ("Men's" is
@@ -75,9 +83,17 @@ function specVerdict(ruleId, input) {
     case "img-overlay": {
       var bgTooDirty =
         !bg.sampleCount || (bg.offPct || 0) > OVERLAY_BG_OFF_LIMIT;
-      if (bgTooDirty) return { status: "UNMEASURED", severity: "blocker" };
-      if (ov.method === "skipped" || ov.method === "unavailable")
-        return { status: "UNMEASURED", severity: "blocker" };
+      /* The expected fix follows the verdict's situation: the gate fix
+       * when the background kept the overlay unmeasured, the eyeball
+       * fix when OCR could not load. A gated overlay must never carry
+       * the rule's "remove every overlay" fix for text that was never
+       * measured. Round 5 judge, F4. */
+      if (bgTooDirty)
+        return { status: "UNMEASURED", severity: "blocker", fix: OVERLAY_GATE_FIX };
+      if (ov.method === "skipped")
+        return { status: "UNMEASURED", severity: "blocker", fix: OVERLAY_GATE_FIX };
+      if (ov.method === "unavailable")
+        return { status: "UNMEASURED", severity: "blocker", fix: OVERLAY_EYE_FIX };
       if (ov.found) return { status: "FAIL", severity: "blocker" };
       return { status: "PASS", severity: "blocker" };
     }
@@ -278,7 +294,10 @@ Rules.rules.forEach(function (r) {
 /* P1. No false PASS, no false FAIL, per rule, over the whole model.
  * P3. Score and total are counts.
  * P4. Overall is FAIL iff a blocker FAIL or any UNMEASURED exists.
- * P5. Every verdict names its rule and its fix.
+ * P5. Every verdict names its rule and its fix. The fix is the fix
+ * for the verdict's situation: a gated overlay carries the gate fix,
+ * an OCR-unavailable overlay carries the eyeball fix, everything else
+ * carries the rule's fix (round 5, F4).
  * P6. The rules version is stamped. */
 var totalRuns = 0;
 var compliantRuns = 0;
@@ -341,10 +360,17 @@ TITLES.forEach(function (title) {
                         got.severity
                     );
                   }
-                  /* P5: the verdict names its rule and its fix. */
+                  /* P5: the verdict names its rule and its fix. The
+                   * fix is the fix for the verdict's situation: the
+                   * spec carries it for the gated overlay, the rule
+                   * carries it for everything else. Round 5, F4. */
                   var rule = RULE_BY_ID[id];
                   check("P5", got.name === rule.name, id + " name mismatch");
-                  check("P5", got.fix === rule.fix, id + " fix mismatch");
+                  check(
+                    "P5",
+                    got.fix === (expected.fix || rule.fix),
+                    id + " fix mismatch"
+                  );
                   check(
                     "P5",
                     typeof got.evidence === "string" && got.evidence.length > 0,

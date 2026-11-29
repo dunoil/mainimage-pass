@@ -65,3 +65,21 @@ ts	id	event	commit	hash	note	result
 2026-11-29T12:48:21Z	verdict-names-rule	sync	59f3faa	5372dec434c2fd21	Round 2 F3: engine reports UNMEASURED (not throw or FAIL) when a measurement omits fields; checker spec updated with missing-field model cases; checker PASS, 155520 inputs, 7444400 checks; red runs regenerated.	holds
 2026-11-29T12:48:21Z	version-stamped	sync	59f3faa	5372dec434c2fd21	Round 2 F3: engine reports UNMEASURED (not throw or FAIL) when a measurement omits fields; checker spec updated with missing-field model cases; checker PASS, 155520 inputs, 7444400 checks; red runs regenerated.	holds
 2026-11-29T12:48:22Z	run-terminates	sync	59f3faa	48acae609e6f5a5b	Round 2 F3: engine reports UNMEASURED (not throw or FAIL) when a measurement omits fields; checker spec updated with missing-field model cases; checker PASS, 155520 inputs, 7444400 checks; red runs regenerated.	holds
+2026-11-29T14:52:30Z	no-false-verdict	run	f04a60f	ad6c214e0084dc47	exit 0, 26.4 s	holds
+2026-11-29T14:52:56Z	compliant-passes	run	f04a60f	ad6c214e0084dc47	exit 0, 25.7 s	holds
+2026-11-29T14:53:22Z	score-is-count	run	f04a60f	3d8fd14084c207a5	exit 0, 26.9 s	holds
+2026-11-29T14:53:49Z	overall-rule	run	f04a60f	3d8fd14084c207a5	exit 0, 29.2 s	holds
+2026-11-29T14:54:18Z	verdict-names-rule	run	f04a60f	ad6c214e0084dc47	exit 0, 28.8 s	holds
+2026-11-29T14:54:47Z	version-stamped	run	f04a60f	ad6c214e0084dc47	exit 0, 28.5 s	holds
+2026-11-29T14:55:15Z	run-terminates	run	f04a60f	3d8fd14084c207a5	exit 0, 27.8 s	holds
+2026-11-29T14:55:43Z	pixels-match-answers	run	f04a60f	fc0d9e20f971ea4a	exit 0, 32.1 s	holds
+2026-11-29T14:57:43Z	verdict-names-rule	amend	f04a60f	ad6c214e0084dc47	was {"property":"Every verdict names its rule and its fix, with non-empty evidence","covers":"static/audit/engine.js,static/audit/rules.js","command":"node verify/check.cjs","level":"exhaustive"} evidence: Round 5 judge F4: a gated overlay verdict carried the rule's remove-overlays fix for text that was never measured, contradicting its own evidence. The engine now carries a fix override for the gated cases (gate fix, eyeball fix) and P5 pins the exact fix per situation instead of always the rule fix. Checker PASS 155520 inputs, 7444400 checks.	unchecked
+2026-11-29T14:57:48Z	no-false-verdict	sync	f04a60f	ad6c214e0084dc47	Round 5 fix: engine verdict carries a fix override for gated overlay cases (round 5 F4); checker re-run PASS 155520 inputs, 7444400 checks, property unchanged	holds
+2026-11-29T14:57:50Z	compliant-passes	sync	f04a60f	ad6c214e0084dc47	Round 5 fix: engine verdict carries a fix override for gated overlay cases (round 5 F4); checker re-run PASS 155520 inputs, 7444400 checks, property unchanged	holds
+2026-11-29T14:57:52Z	score-is-count	sync	f04a60f	3d8fd14084c207a5	Round 5 fix: engine verdict carries a fix override for gated overlay cases (round 5 F4); checker re-run PASS 155520 inputs, 7444400 checks, property unchanged	holds
+2026-11-29T14:57:54Z	overall-rule	sync	f04a60f	3d8fd14084c207a5	Round 5 fix: engine verdict carries a fix override for gated overlay cases (round 5 F4); checker re-run PASS 155520 inputs, 7444400 checks, property unchanged	holds
+2026-11-29T14:57:56Z	version-stamped	sync	f04a60f	ad6c214e0084dc47	Round 5 fix: engine verdict carries a fix override for gated overlay cases (round 5 F4); checker re-run PASS 155520 inputs, 7444400 checks, property unchanged	holds
+2026-11-29T14:57:58Z	run-terminates	sync	f04a60f	3d8fd14084c207a5	Round 5 fix: engine verdict carries a fix override for gated overlay cases (round 5 F4); checker re-run PASS 155520 inputs, 7444400 checks, property unchanged	holds
+2026-11-29T14:57:59Z	pixels-match-answers	sync	f04a60f	fc0d9e20f971ea4a	Round 5 fix: engine verdict carries a fix override for gated overlay cases (round 5 F4); checker re-run PASS 155520 inputs, 7444400 checks, property unchanged	holds
+2026-11-29T14:58:02Z	verdict-names-rule	run	f04a60f	ad6c214e0084dc47	exit 0, 26.2 s	holds
+2026-11-29T14:58:30Z	verdict-names-rule	sync	f04a60f	ad6c214e0084dc47	Round 5 fix: P5 amended to pin the situation-specific fix; checker re-run PASS 155520 inputs, 7444400 checks	holds

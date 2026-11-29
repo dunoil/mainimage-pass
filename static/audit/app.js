@@ -708,11 +708,14 @@
       body.appendChild(ev);
       /* The fix line is an instruction for a real problem: on a PASS
        * row it reads as one more thing to fix on a listing that needs
-       * nothing. Found by the round 3 judge (F2). */
+       * nothing. Found by the round 3 judge (F2). A verdict may carry
+       * its own fix (the gated overlay does): it names what the
+       * evidence names, so prefer it over the rule's default. Found
+       * by the round 5 judge (F4). */
       if (v.status !== "PASS") {
         var fix = document.createElement("div");
         fix.className = "check-fix";
-        fix.textContent = "Fix: " + meta.fix;
+        fix.textContent = "Fix: " + (v.fix || meta.fix);
         body.appendChild(fix);
       }
       row.appendChild(badge);
@@ -849,6 +852,14 @@
     var rows = verdicts
       .map(function (v) {
         var meta = ruleMeta(v.ruleId);
+        /* Same rule as the page checklist: a Fix cell on a PASS row
+         * tells the seller (or their VA) to re-shoot a photo that
+         * passed. PASS rows say so explicitly instead of leaving a
+         * blank cell that reads as missing. Found by the round 5
+         * judge (F1). A verdict may carry its own fix (the gated
+         * overlay does); prefer it, as the page does. Round 5 (F4). */
+        var fixCell =
+          v.status !== "PASS" ? v.fix || meta.fix : "No action needed";
         return (
           "<tr><td>" +
           v.status +
@@ -857,7 +868,7 @@
           "</td><td>" +
           escapeHtml(v.evidence) +
           "</td><td>" +
-          escapeHtml(meta.fix) +
+          escapeHtml(fixCell) +
           "</td></tr>"
         );
       })
@@ -1369,7 +1380,11 @@
         $("brandInput").value = attrs.brand;
         $("colorInput").value = attrs.color;
         $("sizeInput").value = attrs.size;
-        saveDraft();
+        /* No saveDraft here: the draft must only ever hold text the
+         * seller typed. Saving the sample's title would prefill it on
+         * the next load, and the seller's own photo would inherit the
+         * sample's title FAILs. The seller's typing is still saved on
+         * every input event. Found by the round 5 judge (F3). */
         loadPhotoFile(
           file,
           autorun
