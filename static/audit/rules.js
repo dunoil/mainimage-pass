@@ -173,7 +173,9 @@
       "Policy removals (trademark, restricted products) belong to Account Health, not this audit. If Amazon's message names a policy, open a case in Seller Central.",
       "A faint watermark printed across the product itself is hard to read from pixels. Check by eye for text on the product.",
       "Props, packaging and accessories that do not ship in the box cannot be detected from pixels alone. Check by eye that only the product is in the frame.",
-      "Frame fill is measured on the longest side of the product's bounding box. Amazon does not publish its own measurement method, so treat the number as a guide. The server model reads about 1 point low on real photos, so a server reading within 1 point below the 85% line is treated as passing and flagged as marginal, and the report says the product may be under 85%. When the server cannot be reached, the browser fallback reads 1-3 points low, so a reading near the line is reported as too close to call instead of a guess.",
+      "Frame fill is measured on the longest side of the product's bounding box. Amazon does not publish its own measurement method, so treat the number as a guide.",
+    "The server model reads about 1 point low on real photos, so a server reading within 1 point below the 85% line passes as marginal, and the report says the product may be under 85%.",
+    "When the server cannot be reached, the browser fallback reads 1-3 points low, so a reading near the line is reported as too close to call instead of a guess.",
     ],
   };
 });
