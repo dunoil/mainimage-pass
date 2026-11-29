@@ -26,6 +26,9 @@
     audit: null,
     measuredBy: "", // "server" or "browser"
     running: false, // a run is in progress; a second tap cannot stack one
+    runGen: 0, // generation of the photo+run: bumped whenever the photo is
+    // cleared or replaced, so an in-flight run's .then can tell its
+    // result no longer belongs to anything on screen. Round 7, F3.
   };
 
   var RULE_ORDER = AuditRules.rules.map(function (r) {
@@ -40,13 +43,23 @@
   }
 
   /* ------------------------------------------------------------ progress */
+  /* One pending auto-hide timer at most. setProgress cancels it, so a
+   * timer scheduled by an earlier message (Clear's 1.5s, Load's 3s)
+   * can never hide the message Run just set: before this, "Upload a
+   * photo first." vanished a second after the click. Round 7, F2. */
+  var progressTimer = null;
   function setProgress(msg) {
+    if (progressTimer !== null) {
+      clearTimeout(progressTimer);
+      progressTimer = null;
+    }
     var p = $("progress");
     p.style.display = "block";
     p.textContent = "> " + msg;
   }
 
   function hideProgress() {
+    progressTimer = null;
     $("progress").style.display = "none";
   }
 
@@ -120,6 +133,55 @@
   var MAX_PHOTO_BYTES = 20 * 1024 * 1024;
   var OVERSIZE_MSG =
     "This photo is over 20MB. Tap the photo area above to choose a smaller JPG or PNG.";
+  /* The gauge count-up animation's pending frame, if any. A stale
+   * tick must never write an old score over a reset or a new render:
+   * resetResults() and renderResults() cancel it first. Round 7. */
+  var gaugeAnimId = null;
+  function stopGaugeAnim() {
+    if (gaugeAnimId !== null) {
+      cancelAnimationFrame(gaugeAnimId);
+      gaugeAnimId = null;
+    }
+  }
+
+  /* Reset the result display to the fresh-load state: gauge 0/10, no
+   * hero, no overall badge, the no-photo stamp, empty checklist and
+   * limits. Shared by clearPhoto() and by a successful photo load:
+   * the old verdict belongs to the old photo, so it must go the moment
+   * the photo changes, not only when the photo is cleared. Without
+   * the load half, typing a title after swapping photos re-checked
+   * the new title against the old photo's numbers and re-rendered
+   * them under the new photo's name. Round 7, F1. */
+  function resetResults() {
+    /* The count-up animation holds a pending frame: cancel it first,
+     * or its next tick writes the old score back over the reset. Found
+     * by the replace-path probe during round 7 verification. */
+    stopGaugeAnim();
+    $("gaugeNum").textContent = "0/10";
+    $("gaugeBar").style.width = "0%";
+    $("gaugeBar").className = "gauge-fill";
+    $("gaugeNote").textContent = "";
+    $("overall").textContent = "";
+    $("overall").className = "overall";
+    $("hero").classList.remove("clear");
+    $("heroKicker").textContent = "";
+    $("heroRule").textContent = "";
+    $("heroEvidence").textContent = "";
+    $("heroFix").textContent = "";
+    $("heroFixRow").style.display = "none";
+    $("heroApply").textContent = "";
+    $("heroApply").style.display = "none";
+    $("checklist").innerHTML = "";
+    $("limits").innerHTML = "";
+    $("stampLine").textContent =
+      "Rules version " +
+      AuditRules.version +
+      " (snapshot " +
+      AuditRules.snapshotDate +
+      ")";
+    $("results").style.display = "none";
+  }
+
   /* One source of truth for "which photo is loaded": state.photoFile /
    * state.canvas, the preview image and name, the results, and the Run
    * button all derive from it. Every path that removes the photo
@@ -139,14 +201,22 @@
     state.lastBrowserImage = null;
     state.measuredBy = "";
     state.serverError = null;
+    /* The photo changed, so any run in flight no longer belongs to
+     * anything on screen: its .then must ignore the result (see
+     * runAudit). Round 7, F3. */
+    state.runGen++;
     var prev = $("preview");
     prev.removeAttribute("src");
     prev.style.display = "none";
     $("previewName").textContent = "";
     /* The results belong to the loaded photo: with no photo loaded
      * there is no result to show, so the old gauge cannot stand as if
-     * it belonged to whatever the seller types next. */
-    $("results").style.display = "none";
+     * it belonged to whatever the seller types next. The reset is the
+     * whole result display, not just hiding the section: the gauge,
+     * hero, badge and stamp keep their stale text in the DOM otherwise,
+     * and the print stylesheet forces #results visible, so printing
+     * after Clear printed the stale verdict. Round 7, F1. */
+    resetResults();
   }
 
   function loadPhotoFile(file, onReady) {
@@ -179,6 +249,21 @@
       c.height = img.naturalHeight;
       c.getContext("2d").drawImage(img, 0, 0);
       state.canvas = c;
+      /* The photo was replaced: a run in flight for the old photo no
+       * longer belongs to anything on screen. Round 7, F3. */
+      state.runGen++;
+      /* And the old verdict is gone with the old photo: null the audit
+       * and its measurements and reset the display, or the old results
+       * would stay visible for the new photo, and typing a title would
+       * re-check it against the old photo's numbers and re-render them
+       * under the new photo's name. Round 7, F1. */
+      state.audit = null;
+      state.ocr = null;
+      state.serverImage = null;
+      state.lastBrowserImage = null;
+      state.measuredBy = "";
+      state.serverError = null;
+      resetResults();
       var prev = $("preview");
       prev.src = url;
       prev.style.display = "block";
@@ -429,11 +514,25 @@
      * must not stack two audits on the same photo. */
     if (state.running) return;
     state.running = true;
+    /* The generation this run belongs to: if the photo is cleared or
+     * replaced before the run lands, the .then below ignores the
+     * result instead of resurrecting a verdict for a photo that is
+     * gone. Round 7, F3. */
+    var gen = ++state.runGen;
     $("runBtn").disabled = true;
     $("results").style.display = "none";
     hideProgress();
     runOneAudit(state.photoFile, state.canvas, mainInputs(), stepProgress)
       .then(function (r) {
+        state.running = false;
+        $("runBtn").disabled = false;
+        if (gen !== state.runGen) {
+          /* The photo was cleared or replaced mid-run: the verdict
+           * belongs to nothing on screen, so it is dropped whole, and
+           * the run steps go away with it. */
+          hideSteps();
+          return;
+        }
         state.audit = r.audit;
         state.ocr = r.ocr;
         state.serverImage = r.serverImage;
@@ -462,16 +561,17 @@
               ? ". First blocker: " + firstBlocker + "."
               : ". No blockers.")
         );
-        state.running = false;
-        $("runBtn").disabled = false;
       })
       .catch(function (e) {
         hideSteps();
+        state.running = false;
+        $("runBtn").disabled = false;
+        /* A superseded run's failure is not news either: the photo it
+         * was auditing is gone, and the seller already moved on. */
+        if (gen !== state.runGen) return;
         setProgress(
           "The audit could not run: " + (e && e.message ? e.message : e)
         );
-        state.running = false;
-        $("runBtn").disabled = false;
       });
   }
 
@@ -574,9 +674,14 @@
       var n = Math.round(target * p);
       gaugeNum.textContent = n + "/" + total;
       gaugeBar.style.width = (n / total) * 100 + "%";
-      if (p < 1) requestAnimationFrame(tick);
+      if (p < 1) gaugeAnimId = requestAnimationFrame(tick);
+      else gaugeAnimId = null;
     }
-    requestAnimationFrame(tick);
+    /* A stale tick from the previous render must not write the old
+     * score over the new one (or over a reset): cancel it before
+     * starting this render's count-up. */
+    stopGaugeAnim();
+    gaugeAnimId = requestAnimationFrame(tick);
     /* Ticks follow the measured total, so a 9-rule audit ends at "9 rules". */
     var ticks = $("gaugeTicks");
     ticks.innerHTML = "";
@@ -811,7 +916,7 @@
           } else {
             setProgress("The title is already fixed.");
           }
-          setTimeout(hideProgress, 2500);
+          progressTimer = setTimeout(hideProgress, 2500);
         },
       };
     }
@@ -830,7 +935,7 @@
           $("bulletsInput").focus();
           recheckText();
           setProgress("Starter bullets added. Replace each line with a real benefit, then re-run.");
-          setTimeout(hideProgress, 3000);
+          progressTimer = setTimeout(hideProgress, 3000);
         },
       };
     }
@@ -846,7 +951,7 @@
                 : $("sizeInput");
           first.focus();
           setProgress("Fill in the highlighted field, then re-run the audit.");
-          setTimeout(hideProgress, 3000);
+          progressTimer = setTimeout(hideProgress, 3000);
         },
       };
     }
@@ -1230,6 +1335,9 @@
   function loadPackSlot(i) {
     var pr = packResults[i];
     if (!pr) return;
+    /* The photo was replaced: a run in flight for the old photo no
+     * longer belongs to anything on screen. Round 7, F3. */
+    state.runGen++;
     state.photoFile = pr.file;
     state.photoName = pr.file.name;
     state.canvas = pr.canvas;
@@ -1250,6 +1358,12 @@
     $("sizeInput").value = pr.inputs.attrs.size;
     saveDraft();
     $("runBtn").disabled = false;
+    /* The pack run's own commentary ("Auditing listing 2 of 2") used
+     * to stand above the main tool after opening a row: name the
+     * listing now open instead. Round 7, F4. */
+    setProgress(
+      "Loaded " + pr.file.name + " in the main tool. Press Run audit to re-check it."
+    );
     renderResults();
   }
 
@@ -1389,7 +1503,7 @@
     saveDraft();
     setProgress("Inputs loaded from " + entry.photoName + ". Re-select the photo and press Run audit.");
     document.getElementById("tool").scrollIntoView({ behavior: "smooth" });
-    setTimeout(hideProgress, 3000);
+    progressTimer = setTimeout(hideProgress, 3000);
   }
 
   function clearHistory() {
@@ -1433,7 +1547,7 @@
         );
         if (!autorun) {
           setProgress("Sample loaded. Press Run audit.");
-          setTimeout(hideProgress, 2000);
+          progressTimer = setTimeout(hideProgress, 2000);
         }
       })
       .catch(function () {
@@ -1525,8 +1639,13 @@
     try {
       localStorage.removeItem(DRAFT_KEY);
     } catch (e) {}
-    setProgress("Fields cleared.");
-    setTimeout(hideProgress, 1500);
+    /* Clearing during a run stops it: the in-flight run's result is
+     * dropped by the generation guard, so say so instead of leaving
+     * the seller to wonder where the verdict went. Round 7, F3. */
+    setProgress(
+      state.running ? "Fields cleared. The run was stopped." : "Fields cleared."
+    );
+    progressTimer = setTimeout(hideProgress, 1500);
   }
 
   /* ---------------------------------------------------------------- init */
