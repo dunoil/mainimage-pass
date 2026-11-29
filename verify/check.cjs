@@ -429,7 +429,7 @@ if (failures.length === 0) {
 }
 console.log("RESULT: FAIL. " + failures.length + " failed check(s):");
 failures.slice(0, 20).forEach(function (f) {
-  console.log("  " + f);
+  console.log(f);
 });
 if (failures.length > 20) console.log("  ... and " + (failures.length - 20) + " more");
 process.exit(1);
