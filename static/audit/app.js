@@ -418,7 +418,13 @@
           : first.severity === "improvement"
             ? "IMPROVEMENT"
             : "BLOCKER";
-      setKicker(kind + " 1 OF " + blockers.length + "  |  FIX THIS FIRST");
+      var action =
+        first.status === "UNMEASURED"
+          ? "CHECK WHAT FAILED"
+          : first.severity === "improvement"
+            ? "FIX THIS NEXT"
+            : "FIX THIS FIRST";
+      setKicker(kind + " 1 OF " + blockers.length + "  |  " + action);
       $("heroRule").textContent = meta.name;
       $("heroEvidence").textContent = first.evidence;
       $("heroFix").textContent = meta.fix;

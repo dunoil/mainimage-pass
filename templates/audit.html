@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Suppression Rescue Audit: Find Why Amazon Suppressed Your Listing</title>
-<meta name="description" content="Upload your main image and title. The audit reads the actual pixels, checks all 10 Amazon rules, and names the first blocker with the exact fix. $12 per listing, $29 for 5.">
+<meta name="description" content="Upload your main image and title. The audit reads the actual pixels and checks all 10 Amazon rules. It names the first blocker with the exact fix. $12 per listing, $29 for 5.">
 <style>
   :root{--ink:#14202b;--mut:#5b6b7a;--brand:#ff7a1a;--brand-d:#e05f00;--green:#1a9e54;--red:#d33;--line:#e4eaf0;--bg:#f7fafc;--card:#fff}
   *{box-sizing:border-box}
@@ -32,7 +32,7 @@
   .sub{text-align:center;color:var(--mut);margin:0 auto 30px;max-width:620px}
   /* Tool */
   #tool{background:var(--bg);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
-  .drop{display:block;border:2px dashed #aebfd0;border-radius:18px;background:#fff;padding:24px;text-align:center;cursor:pointer;transition:border-color .15s,background .15s}
+  .drop{display:block;border:2px dashed #aebfd0;border-radius:18px;background:#fff;padding:24px;text-align:center;cursor:pointer;transition:border-color .2s ease,background .2s ease}
   .drop:hover{border-color:var(--brand)}
   .drop.over{border-color:var(--brand);background:#fff7f0}
   .drop svg{width:44px;height:44px;margin:0 auto 10px;color:var(--brand)}
@@ -50,14 +50,18 @@
   .field textarea{min-height:96px;resize:vertical}
   .field input:focus,.field textarea:focus{outline:2px solid var(--brand);outline-offset:1px;border-color:var(--brand)}
   .actions{text-align:center;margin-top:20px}
-  .btn{background:var(--ink);color:#fff;border:none;font-weight:700;padding:12px 24px;border-radius:999px;cursor:pointer;font-size:1rem;min-height:50px;width:100%;max-width:420px}
+  .btn{background:var(--ink);color:#fff;border:none;font-weight:700;padding:12px 24px;border-radius:999px;cursor:pointer;font-size:1rem;min-height:50px;width:100%;max-width:420px;transition:filter .2s ease,opacity .2s ease}
+  .btn:hover{filter:brightness(1.3)}
   .btn:disabled{opacity:.45;cursor:default}
-  .ghost{background:#fff;color:var(--ink);border:1px solid var(--line);font-weight:700;padding:12px 24px;border-radius:999px;cursor:pointer;font-size:1rem;min-height:48px;margin-top:12px}
+  .btn:focus-visible,.ghost:focus-visible,.apply-btn:focus-visible,.hcta:focus-visible,summary:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+  .ghost{background:#fff;color:var(--ink);border:1px solid var(--line);font-weight:700;padding:12px 24px;border-radius:999px;cursor:pointer;font-size:1rem;min-height:48px;margin-top:12px;transition:border-color .2s ease,opacity .2s ease}
   .ghost:hover{border-color:var(--brand)}
   #progress{display:none;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.9rem;color:var(--mut);text-align:center;margin-top:16px;overflow-wrap:anywhere}
   /* Results */
   #results{display:none;margin-top:28px}
   .stamp{font-size:.9rem;color:var(--mut);text-align:center;letter-spacing:.02em;margin-bottom:16px;overflow-wrap:anywhere}
+  #results{animation:fadeUp .25s ease}
+  @keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
   .gauge-panel{background:#fff;border:1px solid var(--line);border-radius:18px;padding:24px;text-align:center}
   .gauge-num{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:2.4rem;font-weight:800;letter-spacing:-.02em;line-height:1}
   .gauge-bar-wrap{height:10px;border:1px solid var(--line);border-radius:999px;margin:16px auto 8px;max-width:520px;overflow:hidden;background:var(--bg)}
@@ -78,7 +82,8 @@
   .hero-evidence{color:var(--ink);margin:0 0 10px}
   .hero-fix{color:var(--mut);margin:0 0 14px}
   .hero-fix b{color:var(--ink)}
-  .apply-btn{background:var(--brand);color:#fff;border:none;font-weight:700;padding:12px 24px;border-radius:999px;cursor:pointer;font-size:1rem;min-height:48px}
+  .apply-btn{background:var(--brand);color:#fff;border:none;font-weight:700;padding:12px 24px;border-radius:999px;cursor:pointer;font-size:1rem;min-height:48px;transition:filter .2s ease,opacity .2s ease}
+  .apply-btn:hover{filter:brightness(1.12)}
   .apply-btn:hover{background:var(--brand-d)}
   /* Checklist */
   .checklist{margin-top:18px;display:flex;flex-direction:column;gap:10px}
@@ -157,7 +162,7 @@
 
 <div class="hero wrap">
   <h1>Your listing is suppressed.<br>Find out why in <em>30 seconds.</em></h1>
-  <p>Upload the main image and paste the title. The audit reads the actual pixels, checks all 10 Amazon rules, and names the first blocker with the exact fix. No guessing, no generic checklist.</p>
+  <p>Upload the main image and paste the title. The audit reads the actual pixels and checks all 10 Amazon rules. It names the first blocker with the exact fix. No guessing, no generic checklist.</p>
   <div class="chips">
     <span class="chip"><b>&#10003;</b> $12 per listing</span>
     <span class="chip"><b>&#10003;</b> $29 for 5 listings</span>
@@ -205,9 +210,9 @@
       </div>
     </div>
     <div class="actions">
-      <button class="btn" id="runBtn" disabled>Run the audit</button><br>
-      <button class="ghost" id="sampleBtn" type="button">Try it with a sample listing instead</button>
-      <button class="ghost" id="cleanSampleBtn" type="button">Or try a clean sample that should pass</button>
+      <button class="btn" id="runBtn">Run the audit</button><br>
+      <button class="ghost" id="sampleBtn" type="button">Try a sample listing instead</button>
+      <button class="ghost" id="cleanSampleBtn" type="button">Try a clean sample</button>
     </div>
     <div id="progress" role="status"></div>
 
@@ -239,7 +244,7 @@
 <section id="pack">
   <div class="wrap">
     <h2>Audit 5 listings at once</h2>
-    <p class="sub">The 5-pack, $29. Fill in up to five listings, press Run the pack, and get one combined checklist. Open any row in the main tool to fix it.</p>
+    <p class="sub">The 5-pack, $29. Fill in up to five listings and press Run the pack. You get one combined checklist. Open any row in the main tool to fix it.</p>
     <div id="packSlots"></div>
     <div class="actions">
       <button class="btn" id="runPackBtn" type="button">Run the pack</button>
@@ -256,7 +261,7 @@
 <section id="history" style="background:var(--bg);border-top:1px solid var(--line);border-bottom:1px solid var(--line)">
   <div class="wrap">
     <h2>Past audits</h2>
-    <p class="sub">Kept in your browser only. Load the inputs from an earlier audit to re-run it after fixing the photo.</p>
+    <p class="sub">Kept in your browser only. Load an earlier audit's inputs. Re-run it after fixing the photo.</p>
     <div id="historyList" class="history-list"></div>
     <div class="actions">
       <button class="ghost" id="clearHistoryBtn" type="button">Clear history</button>
@@ -270,7 +275,7 @@
     <p class="sub">Ten rules, in the order that costs sellers the most money. Every verdict names the exact rule and the exact fix.</p>
     <div class="rules-grid">
       <div class="rule-card"><div class="tick">&#10003;</div><h3>No text, badges, logos or watermarks</h3><p>OCR reads the photo for SALE badges, stamps and logos, including white text on a colored badge.</p><p class="rfix">Fix: remove the overlay from the photo before you upload it.</p></div>
-      <div class="rule-card"><div class="tick">&#10003;</div><h3>Background pure white RGB(255,255,255)</h3><p>The outer band of the photo is sampled pixel by pixel. Near-white from JPEG noise passes; beige and grey do not.</p><p class="rfix">Fix: re-shoot on white, or run the photo through the MainImage Pass fixer.</p></div>
+      <div class="rule-card"><div class="tick">&#10003;</div><h3>Background pure white RGB(255,255,255)</h3><p>The outer band of the photo is sampled pixel by pixel. Near-white from JPEG noise passes. Beige and grey do not.</p><p class="rfix">Fix: re-shoot on white, or run the photo through the MainImage Pass fixer.</p></div>
       <div class="rule-card"><div class="tick">&#10003;</div><h3>Product fills at least 85% of the frame</h3><p>The product outline is measured against the frame. Under 85%, Amazon suppresses the listing and the thumbnail looks small.</p><p class="rfix">Fix: crop tighter or re-shoot closer, so the longest side reaches 85%.</p></div>
       <div class="rule-card"><div class="tick">&#10003;</div><h3>Longest side at least 1000px for zoom</h3><p>Amazon accepts 500px and up, but zoom only turns on at 1000px. Under 500px the image cannot be uploaded at all.</p><p class="rfix">Fix: re-shoot at 2000px, or upscale and accept a softer image.</p></div>
       <div class="rule-card"><div class="tick">&#10003;</div><h3>JPEG or PNG, RGB color</h3><p>Amazon requires JPEG or PNG in RGB. CMYK and other formats are rejected.</p><p class="rfix">Fix: export the photo as JPEG in RGB color.</p></div>

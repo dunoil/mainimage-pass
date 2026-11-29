@@ -105,7 +105,7 @@
         source: "Amazon Product page style guide",
         effective: "2026-07-27",
         fix:
-          "Shorten the title to 75 characters or fewer. Keep the brand, the product type and the key attribute; cut the rest.",
+          "Shorten the title to 75 characters or fewer. Keep the brand, the product type and the key attribute. Cut the rest.",
       },
       {
         id: "title-banned",
