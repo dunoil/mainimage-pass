@@ -44,9 +44,10 @@
 
   /* ------------------------------------------------------------ progress */
   /* One pending auto-hide timer at most. setProgress cancels it, so a
-   * timer scheduled by an earlier message (Clear's 1.5s, Load's 3s)
-   * can never hide the message Run just set: before this, "Upload a
-   * photo first." vanished a second after the click. Round 7, F2. */
+   * timer scheduled by an earlier message (Load's 3s, an Apply fix's
+   * 2.5-3s) can never hide the message Run just set: before this,
+   * "Upload a photo first." vanished a second after the click.
+   * Round 7, F2. */
   var progressTimer = null;
   function setProgress(msg) {
     if (progressTimer !== null) {
@@ -274,7 +275,13 @@
        * and the double-tap guard's early return would make the tap
        * look dead. The run's own .then re-enables it when it lands. */
       if (!state.running) $("runBtn").disabled = false;
-      hideProgress();
+      /* Name the photo that just loaded, the same pattern loadPackSlot
+       * uses for a pack row (round 7, F4): the progress line must never
+       * contradict the preview. Before this the line was hidden here,
+       * so after an oversize refusal its stale text ("This photo is
+       * over 20MB...") sat in the DOM while the preview showed the new
+       * photo and Run was enabled. Round 8, F1. */
+      setProgress("Loaded " + file.name + ". Press Run audit to check it.");
       /* onReady runs only once the photo is actually usable: the
        * sample buttons pass runAudit here so one tap loads and runs.
        * Found by the round 4 judge (F1). */
@@ -1645,7 +1652,11 @@
     setProgress(
       state.running ? "Fields cleared. The run was stopped." : "Fields cleared."
     );
-    progressTimer = setTimeout(hideProgress, 1500);
+    /* No auto-hide: this confirmation stays until the seller's next
+     * action sets a new message, the same persistence as
+     * "Upload a photo first." Before this it hid after 1.5s, so a
+     * seller who cleared mid-run and glanced away missed the only
+     * confirmation that the in-flight run was killed. Round 8, F2. */
   }
 
   /* ---------------------------------------------------------------- init */
