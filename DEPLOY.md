@@ -157,6 +157,11 @@ Live Creem products:
   https://www.creem.io/payment/prod_4X0VGq2B2VONjU27C5Apwc
 - MainImage Pass Done-For-You: 5 Listings, $199, prod_3kRtSFmx6XZYttejho0Ks9,
   https://www.creem.io/payment/prod_3kRtSFmx6XZYttejho0Ks9
+- Suppression Rescue Audit: Single Listing, $3, prod_RXbnkah3KLP0kpIsXqmFL,
+  https://www.creem.io/product/prod_RXbnkah3KLP0kpIsXqmFL
+- Suppression Rescue Audit: 5 Listings, $9, prod_6606Plr36yLgdYkkv5ISjP,
+  https://www.creem.io/product/prod_6606Plr36yLgdYkkv5ISjP
+  (created live 30 Nov 2026, checkout wired into templates/audit.html)
 
 Fulfillment steps on a sale:
 - On a Creem sale notification for one of these products, expect the
