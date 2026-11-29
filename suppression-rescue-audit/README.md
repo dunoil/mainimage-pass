@@ -50,11 +50,11 @@ score rises 6/10 to 8/10, and the next blocker surfaces
 
 | Photo | Expected | Found |
 |---|---|---|
-| `static/examples/sneakers-after-with-badge.jpg` | Overlay FAILs (50% OFF badge) | 6/10 FAIL. Blocker 1: overlay, OCR read "50% OFF". Fill 86% PASS (server model), size 880px FAIL, title 87 chars FAIL, "running" x4 FAIL. One Apply fix click: 8/10. |
+| `static/examples/sneakers-after-with-badge.jpg` | Overlay FAILs (50% OFF badge) | 6/10 FAIL. Blocker 1: overlay, OCR read "50% OFF". Fill 73% FAIL (the shoe alone fills 73% of the frame; the badge no longer inflates it), size 880px PASS, title 87 chars FAIL, "running" x4 FAIL. One Apply fix click: 8/10. |
 | `test-evidence/input_mug_beige.jpg` | Background FAILs (beige) | 7/10 FAIL. Background 100% off, fill 62% FAIL, size 900px FAIL. Overlay unmeasured by the background gate. |
 | `test-evidence/output_main_2000.jpg` (clean sample) | Every rule PASSes | 10/10 PASS, all clear. Fill 84.5% passing inside the 1-point margin, background 98.8% pure white. |
 | `work-examples/media-generation-example-mug2-raw-*.jpg` | Background FAILs (raw lifestyle photo) | 7/10 FAIL. Blocker 1: background 100% off. Overlay unmeasured by the gate (no hallucinated text). Fill 79% FAIL. |
-| `work-examples/media-generation-example-sneakers-raw-*.jpg` | Background FAILs (raw lifestyle photo) | 8/8 measured, overall FAIL: background unmeasured (subject fills the frame, no band samples) and overlay unmeasured by the gate. Fill 100% PASS. |
+| `work-examples/media-generation-example-sneakers-raw-*.jpg` | Background FAILs (raw lifestyle photo) | 8/10, overall FAIL: background unmeasured (subject fills the frame, no band samples) and overlay unmeasured by the gate. The gauge reads 8/10 with a note that 2 of 10 rules could not be checked. Fill 100% PASS. |
 
 ## Files
 
@@ -73,8 +73,10 @@ score rises 6/10 to 8/10, and the next blocker surfaces
 
 ## Not yet
 
-- The 5-listing pack flow (stretch ask 12) was cut: one audit per run, and
-  the 5-pack is a price, not a flow yet.
+- The 5-listing pack flow (stretch ask 12) ships: five listings in one
+  session with a combined checklist, plus past audits kept in the
+  browser (localStorage, 10 entries). Both are behind the `?noextras=1`
+  cut switch.
 - Nothing is deployed and no Creem product exists. Both need the owner's
   go-ahead after the judge says ready to ship.
 
@@ -88,3 +90,10 @@ score rises 6/10 to 8/10, and the next blocker surfaces
   pixels. Check by eye.
 - Flat-color synthetic rectangles confuse the u2netp model (a 90% flat navy
   square read as 100% fill). Real product photos measure within about 1 point.
+- A badge that touches the product is one component with it, so the server
+  cannot separate it from the product: it may inflate frame fill and the
+  background band may read its pixels. A badge separated from the product
+  by background is excluded (the test shoe reads 72.8% with the badge, the
+  same as without it).
+- A product in separate pieces (a pair of earrings) measures only its
+  largest piece for frame fill.

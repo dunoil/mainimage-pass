@@ -446,9 +446,13 @@
       "  |  Photo: " +
       state.photoName;
 
-    /* Gauge: count the score up. */
+    /* Gauge: count the score up. The gauge is out of all ten rules,
+     * not just the measured ones: a 9/9 that hides an unmeasured rule
+     * reads better than a 6/10 while meaning the opposite. The note
+     * below the gauge says how many rules could not be checked. */
     var target = audit.score;
-    var total = audit.total;
+    var total = audit.totalRules || audit.total;
+    var unmeasuredCount = audit.unmeasured ? audit.unmeasured.length : 0;
     var gaugeNum = $("gaugeNum");
     var gaugeBar = $("gaugeBar");
     var start = null;
@@ -473,6 +477,15 @@
         sp.textContent = i === arr.length - 1 ? v + " rules" : String(v);
         ticks.appendChild(sp);
       });
+    var note = $("gaugeNote");
+    if (note) {
+      note.textContent = unmeasuredCount
+        ? unmeasuredCount +
+          " of " +
+          total +
+          " rule(s) could not be checked."
+        : "";
+    }
     var overall = $("overall");
     overall.textContent = audit.overall;
     overall.className = "overall " + audit.overall;
@@ -485,9 +498,16 @@
     var blockers = verdicts.filter(function (v) {
       return v.status === "FAIL" || v.status === "UNMEASURED";
     });
+    /* The hero names the first real failure, not the first thing the
+     * audit could not check: on a beige background the overlay is
+     * unmeasured, but the background is the real blocker. The kicker
+     * count stays FAIL plus UNMEASURED. */
+    var first =
+      blockers.filter(function (v) {
+        return v.status === "FAIL";
+      })[0] || blockers[0];
     var hero = $("hero");
     if (blockers.length) {
-      var first = blockers[0];
       var meta = ruleMeta(first.ruleId);
       hero.style.display = "block";
       var kind =
@@ -521,7 +541,9 @@
         apply.style.display = "inline-block";
         apply.textContent = "Open the photo fixer";
         apply.onclick = function () {
-          window.location.href = "/";
+          /* New tab: navigating away would destroy the audit, the
+           * photo and the title the seller just entered. */
+          window.open("/", "_blank");
         };
       } else {
         apply.style.display = "none";
@@ -603,11 +625,27 @@
           var res = AuditEngine.applyTitleFix($("titleInput").value);
           $("titleInput").value = res.fixed;
           recheckText();
-          setProgress(
-            res.applied.length
-              ? "Applied: " + res.applied.join(" ")
-              : "The title is already fixed."
-          );
+          /* Say what is still failing, not that the title is fixed:
+           * the fixer and the checker used to disagree (possessives
+           * counted as a repeated word), so Apply claimed success
+           * while the rule still failed. */
+          var still = [];
+          if (state.audit) {
+            state.audit.verdicts.forEach(function (v) {
+              if (v.ruleId.indexOf("title-") === 0 && v.status === "FAIL") {
+                still.push(ruleMeta(v.ruleId).name);
+              }
+            });
+          }
+          if (still.length) {
+            setProgress(
+              "Still failing: " + still.join(", ") + ". Fix the title and re-run."
+            );
+          } else if (res.applied.length) {
+            setProgress("Applied: " + res.applied.join(" "));
+          } else {
+            setProgress("The title is already fixed.");
+          }
           setTimeout(hideProgress, 2500);
         },
       };
@@ -651,7 +689,9 @@
       return {
         label: "Remove it with MainImage Pass",
         run: function () {
-          window.location.href = "/#tool";
+          /* New tab: navigating away would destroy the audit, the
+           * photo and the title the seller just entered. */
+          window.open("/#tool", "_blank");
         },
       };
     }
@@ -659,6 +699,19 @@
   }
 
   /* -------------------------------------------------------------- report */
+  /* The report is a downloaded HTML file. The photo filename and the
+   * OCR text come from the seller's own files, so they are escaped
+   * before they go into the markup: a filename like
+   * x<img src=x onerror=alert(1)>.jpg used to land in the report raw. */
+  function escapeHtml(s) {
+    return String(s == null ? "" : s)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
+  }
+
   function reportHtml() {
     var audit = state.audit;
     var verdicts = sortedVerdicts();
@@ -669,34 +722,34 @@
           "<tr><td>" +
           v.status +
           "</td><td>" +
-          meta.name +
+          escapeHtml(meta.name) +
           "</td><td>" +
-          v.evidence +
+          escapeHtml(v.evidence) +
           "</td><td>" +
-          meta.fix +
+          escapeHtml(meta.fix) +
           "</td></tr>"
         );
       })
       .join("");
     var limits = AuditRules.honestLimits
       .map(function (l) {
-        return "<li>" + l + "</li>";
+        return "<li>" + escapeHtml(l) + "</li>";
       })
       .join("");
     return (
       "<!DOCTYPE html><html lang=\"en\"><head><meta charset=\"utf-8\">" +
       "<title>Suppression Rescue Audit: " +
-      state.photoName +
+      escapeHtml(state.photoName) +
       "</title><style>body{font-family:system-ui,Arial,sans-serif;color:#14202b;max-width:760px;margin:32px auto;padding:0 20px;line-height:1.55}h1{font-size:1.5rem}table{border-collapse:collapse;width:100%;margin:16px 0}td,th{border:1px solid #e4eaf0;padding:8px 10px;text-align:left;font-size:.9rem;vertical-align:top}.stamp{color:#5b6b7a;font-size:.85rem}.score{font-size:2.2rem;font-weight:800}</style></head><body>" +
       "<h1>Suppression Rescue Audit</h1>" +
       "<p class=\"stamp\">Photo: " +
-      state.photoName +
+      escapeHtml(state.photoName) +
       "<br>Rules version " +
       AuditRules.version +
       " (snapshot " +
       AuditRules.snapshotDate +
       ")<br>Source: " +
-      AuditRules.source +
+      escapeHtml(AuditRules.source) +
       "<br>Measured " +
       (state.measuredBy === "server"
         ? "on MainImage's own server; nothing stored"
@@ -763,7 +816,10 @@
       (function (n) {
         var d = document.createElement("details");
         d.className = "pack-slot";
-        if (n === 0) d.open = true;
+        /* All five slots start open: a collapsed slot hides the
+         * title the seller typed, and a title without a photo was
+         * silently skipped. */
+        d.open = true;
         var sum = document.createElement("summary");
         sum.textContent = "Listing " + (n + 1);
         d.appendChild(sum);
@@ -807,11 +863,20 @@
     }
   }
 
+  /* Slots the seller filled in but gave no photo to, named so the
+   * seller knows they were skipped instead of silently dropped. */
+  var packSkipped = [];
+
   function collectPackSlots() {
     var slots = [];
+    packSkipped = [];
     for (var i = 0; i < 5; i++) {
       var file = $("packPhoto" + i).files[0];
-      if (!file) continue;
+      var title = $("packTitle" + i).value.trim();
+      if (!file) {
+        if (title) packSkipped.push("Listing " + (i + 1));
+        continue;
+      }
       slots.push({
         index: i,
         file: file,
@@ -844,14 +909,25 @@
         setProgress(
           "Auditing listing " + (slot.index + 1) + " of " + slots.length + ": " + slot.file.name
         );
-        return fileToCanvas(slot.file).then(function (canvas) {
-          return runOneAudit(slot.file, canvas, slot.inputs, function () {}).then(
-            function (r) {
-              packResults.push({ result: r, file: slot.file, canvas: canvas, inputs: slot.inputs });
-              saveHistoryEntry(r, canvas, slot.inputs);
-            }
-          );
-        });
+        /* One bad file must not hide the audits that already
+         * succeeded: each slot catches its own failure and records
+         * it as an error row. */
+        return fileToCanvas(slot.file)
+          .then(function (canvas) {
+            return runOneAudit(slot.file, canvas, slot.inputs, function () {}).then(
+              function (r) {
+                packResults.push({ result: r, file: slot.file, canvas: canvas, inputs: slot.inputs });
+                saveHistoryEntry(r, canvas, slot.inputs);
+              }
+            );
+          })
+          .catch(function (e) {
+            packResults.push({
+              error: e && e.message ? e.message : String(e),
+              file: slot.file,
+              index: slot.index,
+            });
+          });
       });
     });
     chain
@@ -879,6 +955,16 @@
   function renderPackResults() {
     var box = $("packResults");
     box.style.display = "block";
+    var note = $("packNote");
+    if (note) {
+      note.textContent = packSkipped.length
+        ? "Skipped (no photo): " +
+          packSkipped.join(", ") +
+          ". Add a photo to audit " +
+          (packSkipped.length > 1 ? "them" : "it") +
+          "."
+        : "";
+    }
     var table = $("packTable");
     table.innerHTML = "";
     var head = document.createElement("tr");
@@ -889,7 +975,6 @@
     });
     table.appendChild(head);
     packResults.forEach(function (pr, i) {
-      var a = pr.result.audit;
       var tr = document.createElement("tr");
       function cell(text) {
         var td = document.createElement("td");
@@ -897,6 +982,15 @@
         return td;
       }
       tr.appendChild(cell(pr.file.name));
+      if (pr.error) {
+        tr.appendChild(cell("—"));
+        tr.appendChild(cell("Error"));
+        tr.appendChild(cell(pr.error));
+        tr.appendChild(cell(""));
+        table.appendChild(tr);
+        return;
+      }
+      var a = pr.result.audit;
       tr.appendChild(cell(a.score + "/" + a.total));
       tr.appendChild(cell(a.overall));
       tr.appendChild(cell(firstBlockerName(a) || "None. Ready to upload."));
@@ -936,6 +1030,7 @@
     $("brandInput").value = pr.inputs.attrs.brand;
     $("colorInput").value = pr.inputs.attrs.color;
     $("sizeInput").value = pr.inputs.attrs.size;
+    saveDraft();
     $("runBtn").disabled = false;
     renderResults();
   }
@@ -1049,6 +1144,7 @@
     $("brandInput").value = (entry.attrs && entry.attrs.brand) || "";
     $("colorInput").value = (entry.attrs && entry.attrs.color) || "";
     $("sizeInput").value = (entry.attrs && entry.attrs.size) || "";
+    saveDraft();
     setProgress("Inputs loaded from " + entry.photoName + ". Re-select the photo and press Run audit.");
     document.getElementById("tool").scrollIntoView({ behavior: "smooth" });
     setTimeout(hideProgress, 3000);
@@ -1075,6 +1171,7 @@
         $("brandInput").value = attrs.brand;
         $("colorInput").value = attrs.color;
         $("sizeInput").value = attrs.size;
+        saveDraft();
         loadPhotoFile(file);
         setProgress("Sample loaded. Press Run audit.");
         setTimeout(hideProgress, 2000);
@@ -1111,6 +1208,50 @@
     );
   }
 
+  /* -------------------------------------------------------------- draft */
+  /* The seller's typed fields survive a reload: a refresh mid-run
+   * used to lose everything. Kept in the browser only, same as the
+   * history. Cleared by the Clear fields button, not by running. */
+  var DRAFT_KEY = "mip-audit-draft";
+  var DRAFT_FIELDS = ["titleInput", "bulletsInput", "brandInput", "colorInput", "sizeInput"];
+
+  function saveDraft() {
+    var draft = {};
+    DRAFT_FIELDS.forEach(function (id) {
+      var el = $(id);
+      if (el) draft[id] = el.value;
+    });
+    try {
+      localStorage.setItem(DRAFT_KEY, JSON.stringify(draft));
+    } catch (e) {}
+  }
+
+  function restoreDraft() {
+    var draft = null;
+    try {
+      draft = JSON.parse(localStorage.getItem(DRAFT_KEY) || "null");
+    } catch (e) {
+      draft = null;
+    }
+    if (!draft) return;
+    DRAFT_FIELDS.forEach(function (id) {
+      var el = $(id);
+      if (el && typeof draft[id] === "string") el.value = draft[id];
+    });
+  }
+
+  function clearFields() {
+    DRAFT_FIELDS.forEach(function (id) {
+      var el = $(id);
+      if (el) el.value = "";
+    });
+    try {
+      localStorage.removeItem(DRAFT_KEY);
+    } catch (e) {}
+    setProgress("Fields cleared.");
+    setTimeout(hideProgress, 1500);
+  }
+
   /* ---------------------------------------------------------------- init */
   function init() {
     var drop = $("drop");
@@ -1140,6 +1281,13 @@
     $("runBtn").addEventListener("click", runAudit);
     $("sampleBtn").addEventListener("click", loadBadSample);
     $("cleanSampleBtn").addEventListener("click", loadCleanSample);
+    var clearBtn = $("clearFieldsBtn");
+    if (clearBtn) clearBtn.addEventListener("click", clearFields);
+    restoreDraft();
+    DRAFT_FIELDS.forEach(function (id) {
+      var el = $(id);
+      if (el) el.addEventListener("input", saveDraft);
+    });
     if (new URLSearchParams(window.location.search).get("noextras") === "1") {
       var pack = $("pack");
       if (pack) pack.style.display = "none";

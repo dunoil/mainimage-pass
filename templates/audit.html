@@ -80,6 +80,7 @@
   .gauge-fill{display:block;height:100%;width:0;background:var(--green);transition:width .2s}
   .gauge-fill.FAIL{background:var(--red)}
   .gauge-ticks{display:flex;justify-content:space-between;max-width:520px;margin:0 auto;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.9rem;color:var(--mut)}
+  .gauge-note{max-width:520px;margin:8px auto 0;font-size:.9rem;color:var(--mut);text-align:center}
   .overall{display:inline-block;margin-top:12px;color:#fff;padding:6px 18px;border-radius:999px;font-weight:800;letter-spacing:.06em;font-size:1rem}
   .overall.PASS{background:var(--green)}
   .overall.FAIL{background:var(--red)}
@@ -165,8 +166,17 @@
     .check-row .apply-btn{width:100%}
     .navlink{display:none}
   }
+  /* At 340px and below the header overflows: the logo, the CTA and
+   * the padding are wider than the viewport. Shrink the header there
+   * only; at 360px and up the default sizes fit and keep 44px touch
+   * targets. Found by the round 1 judge (F22). */
+  @media (max-width:340px){
+    .bar{padding:10px 12px;gap:8px}
+    .logo{font-size:1.05rem}
+    .hcta{padding:8px 12px;font-size:.85rem}
+  }
   @media print{
-    header,.hero,#tool .fields,#tool .actions,#tool .drop,#checks,#pricing,#faq,footer,#reportActions,#sampleBtn,#cleanSampleBtn{display:none !important}
+    header,.hero,#tool .fields,#tool .actions,#tool .drop,#checks,#pricing,#faq,footer,#reportActions,#sampleBtn,#cleanSampleBtn,#pack,#history{display:none !important}
     body{background:#fff}
     section{padding:0}
     #results{display:block !important;margin-top:0}
@@ -184,7 +194,7 @@
     <span class="chip"><b>&#10003;</b> $12 per listing</span>
     <span class="chip"><b>&#10003;</b> $29 for 5 listings</span>
     <span class="chip"><b>&#10003;</b> Rules version stamped on every report</span>
-    <span class="chip"><b>&#10003;</b> Your photo is measured, never stored</span>
+    <span class="chip"><b>&#10003;</b> Measured on our server, nothing stored there</span>
   </div>
 </div>
 
@@ -230,6 +240,7 @@
       <button class="btn" id="runBtn">Run the audit</button><br>
       <button class="ghost" id="sampleBtn" type="button">Try a sample listing instead</button>
       <button class="ghost" id="cleanSampleBtn" type="button">Try a clean sample</button>
+      <button class="ghost" id="clearFieldsBtn" type="button">Clear fields</button>
     </div>
     <div id="progress" role="status"></div>
     <div id="steps" style="display:none" aria-live="polite">
@@ -244,6 +255,7 @@
         <div class="gauge-num" id="gaugeNum">0/10</div>
         <div class="gauge-bar-wrap"><span class="gauge-fill" id="gaugeBar"></span></div>
         <div class="gauge-ticks" id="gaugeTicks"><span>0</span><span>2</span><span>4</span><span>6</span><span>8</span><span>10 rules</span></div>
+        <div class="gauge-note" id="gaugeNote"></div>
         <span class="overall" id="overall"></span>
       </div>
       <div class="hero-block" id="hero">
@@ -273,6 +285,7 @@
     </div>
     <div id="packResults" style="display:none;margin-top:28px">
       <h3 style="text-align:center">Pack results</h3>
+      <p id="packNote" style="text-align:center;color:var(--mut);font-size:.9rem"></p>
       <div class="pack-panel" style="overflow-x:auto">
       <table class="pack-table" id="packTable"></table>
       </div>
@@ -299,12 +312,12 @@
       <div class="rule-card"><div class="tick">&#10003;</div><h3>No text, badges, logos or watermarks</h3><p>OCR reads the photo for SALE badges, stamps and logos, including white text on a colored badge.</p><p class="rfix">Fix: remove the overlay from the photo before you upload it.</p></div>
       <div class="rule-card"><div class="tick">&#10003;</div><h3>Background pure white RGB(255,255,255)</h3><p>The outer band of the photo is sampled pixel by pixel. Near-white from JPEG noise passes. Beige and grey do not.</p><p class="rfix">Fix: re-shoot on white, or run the photo through the MainImage Pass fixer.</p></div>
       <div class="rule-card"><div class="tick">&#10003;</div><h3>Product fills at least 85% of the frame</h3><p>The product outline is measured against the frame. Under 85%, Amazon suppresses the listing and the thumbnail looks small.</p><p class="rfix">Fix: crop tighter or re-shoot closer, so the longest side reaches 85%.</p></div>
-      <div class="rule-card"><div class="tick">&#10003;</div><h3>Longest side at least 1000px for zoom</h3><p>Amazon accepts 500px and up, but zoom only turns on at 1000px. Under 500px the image cannot be uploaded at all.</p><p class="rfix">Fix: re-shoot at 2000px, or upscale and accept a softer image.</p></div>
+      <div class="rule-card"><div class="tick">&#10003;</div><h3>Longest side at least 500px (1000px turns on zoom)</h3><p>Amazon accepts 500px and up, but zoom only turns on at 1000px. Under 500px the image cannot be uploaded at all.</p><p class="rfix">Fix: re-shoot at 2000px. Do not enlarge a small file: it looks soft and Amazon rejects upscaled images.</p></div>
       <div class="rule-card"><div class="tick">&#10003;</div><h3>JPEG or PNG, RGB color</h3><p>Amazon requires JPEG or PNG in RGB. CMYK and other formats are rejected.</p><p class="rfix">Fix: export the photo as JPEG in RGB color.</p></div>
       <div class="rule-card"><div class="tick">&#10003;</div><h3>Title at most 75 characters</h3><p>Amazon truncates titles past 75 characters, and a truncated title can hide the words that sell.</p><p class="rfix">Fix: shorten the title at a word boundary. One click applies it.</p></div>
-      <div class="rule-card"><div class="tick">&#10003;</div><h3>No banned characters</h3><p>Characters such as $, !, and * are banned from Amazon titles.</p><p class="rfix">Fix: remove the banned characters. One click applies it.</p></div>
+      <div class="rule-card"><div class="tick">&#10003;</div><h3>No banned characters</h3><p>Characters such as $, !, and ? are banned from Amazon titles.</p><p class="rfix">Fix: remove the banned characters. One click applies it.</p></div>
       <div class="rule-card"><div class="tick">&#10003;</div><h3>No word repeated more than twice</h3><p>Repeating a word to stuff keywords is banned and reads as spam.</p><p class="rfix">Fix: keep at most two uses of each word. One click applies it.</p></div>
-      <div class="rule-card"><div class="tick">&#10003;</div><h3>Bullet points present and non-empty</h3><p>A listing with no bullets, or with empty bullet lines, is incomplete in Amazon's eyes.</p><p class="rfix">Fix: write at least three bullets, one real benefit per line.</p></div>
+      <div class="rule-card"><div class="tick">&#10003;</div><h3>Bullet points present and non-empty</h3><p>A listing with no bullets, or with empty bullet lines, is incomplete in Amazon's eyes.</p><p class="rfix">Fix: write at least one bullet (three or more is better), one real benefit per line.</p></div>
       <div class="rule-card"><div class="tick">&#10003;</div><h3>Brand, color and size filled in</h3><p>Missing attributes are one of the most common suppression reasons, and the easiest to fix.</p><p class="rfix">Fix: fill in the missing attribute in Seller Central.</p></div>
     </div>
   </div>
@@ -353,7 +366,7 @@
       </details>
       <details>
         <summary>What happens to my photo?</summary>
-        <p>Your photo is sent to MainImage's own server to be measured, and the numbers come back. Nothing is stored, nothing is shared with any third party, and the photo is discarded after the call. The text reading happens in your browser.</p>
+        <p>Your photo is sent to MainImage's own server to be measured, and the numbers come back. Nothing is stored on the server, nothing is shared with any third party, and the photo is discarded after the call. The text reading happens in your browser. Past audits are kept in this browser only, as a thumbnail and a title, so you can load an earlier audit's inputs; clear them any time with Clear history.</p>
       </details>
       <details>
         <summary>What can the audit not see?</summary>

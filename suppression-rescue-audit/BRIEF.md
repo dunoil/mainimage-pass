@@ -31,8 +31,10 @@ from "my sales stopped and I don't know why" to "rule X, fix Y, in this order".
 ## Rules to enforce (Amazon's published 2026 rules)
 
 Image: pure white background RGB 255,255,255; at least 85% frame fill; no text,
-badges, logos, props, or watermarks; longest side at least 1000px (2000px
-recommended); JPEG or PNG, RGB.
+badges, logos, props, or watermarks; longest side at least 500px (1000px turns
+on zoom, 2000px recommended); JPEG or PNG, RGB. (Corrected from 1000px
+minimum by the round 1 judge, F10: Amazon accepts 500px and up, and a
+compliant 880px photo must not fail the size rule.)
 Title: max 75 chars (rule effective 27 July 2026); no banned characters
 `! $ ? _ { } ^ ¬ ¦`; no word repeated more than twice.
 Bullets: present and non-empty. Required attributes: present.

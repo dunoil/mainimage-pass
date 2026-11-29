@@ -1,9 +1,9 @@
 Property checker: Suppression Rescue Audit
-Engine model: 18432 inputs enumerated (exhaustive over the bounded model)
-Compliant inputs in the model: 8
-Pixel checks: sampled, 8 hand-computed answers
-Checks run: 891688
-RESULT: FAIL. 18432 failed check(s):
+Engine model: 97200 inputs enumerated (exhaustive over the bounded model)
+Compliant inputs in the model: 72
+Pixel checks: sampled, 11 hand-computed answers
+Checks run: 4666316
+RESULT: FAIL. 97200 failed check(s):
 FAIL [P6] rulesVersion 
 FAIL [P6] rulesVersion 
 FAIL [P6] rulesVersion 
@@ -24,4 +24,4 @@ FAIL [P6] rulesVersion
 FAIL [P6] rulesVersion 
 FAIL [P6] rulesVersion 
 FAIL [P6] rulesVersion 
-  ... and 18412 more
+  ... and 97180 more

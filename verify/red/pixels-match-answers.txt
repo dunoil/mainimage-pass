@@ -1,12 +1,13 @@
 Property checker: Suppression Rescue Audit
-Engine model: 18432 inputs enumerated (exhaustive over the bounded model)
-Compliant inputs in the model: 8
-Pixel checks: sampled, 8 hand-computed answers
-Checks run: 891688
-RESULT: FAIL. 6 failed check(s):
+Engine model: 97200 inputs enumerated (exhaustive over the bounded model)
+Compliant inputs in the model: 72
+Pixel checks: sampled, 11 hand-computed answers
+Checks run: 4666316
+RESULT: FAIL. 7 failed check(s):
 FAIL [P8] badge scan found false
 FAIL [P8] badge scan count 0 expected 81
 FAIL [P8] badge scan region 
 FAIL [P8] badge regions 0 expected 1
 FAIL [P8] badge region pixels undefined expected 400
 FAIL [P8] badge region corner undefined
+FAIL [P8] badge regions after prune 0 expected 1

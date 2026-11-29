@@ -11,9 +11,11 @@
  *
  * Notes the rules module is honest about:
  * - Amazon's minimum upload size is 500px on the longest side; 1000px
- *   turns on zoom. The size rule below therefore has two severities:
- *   under 500px is a blocker (cannot upload), 500-999px is an
- *   improvement (uploadable, no zoom).
+ *   turns on zoom. A 500-999px image is a compliant listing that
+ *   uploads without zoom, so it passes the size rule with a note
+ *   instead of failing. Under 500px is a blocker (cannot upload).
+ *   Corrected by the round 1 judge (F10): the old two-severity scheme
+ *   showed a FAIL row under a PASS badge.
  * - Amazon says the product must fill 85% of the image without saying
  *   whether that means height, width or area. Fill is measured on the
  *   longest side of the subject bounding box against the longest side
@@ -75,7 +77,7 @@
         id: "img-size",
         kind: "image",
         severity: "blocker",
-        name: "Longest side at least 1000px for zoom (Amazon minimum 500px)",
+        name: "Longest side at least 500px (1000px turns on zoom)",
         rule:
           "Longest side 500 to 10,000px; 1000px or more turns on zoom.",
         source: "Seller Central, Technical image file requirements",
@@ -105,7 +107,7 @@
         source: "Amazon Product page style guide",
         effective: "2026-07-27",
         fix:
-          "Shorten the title to 75 characters or fewer. Keep the brand, the product type and the key attribute. Cut the rest.",
+          "Write a title of 75 characters or fewer. Keep the brand, the product type and the key attribute. Cut the rest.",
       },
       {
         id: "title-banned",
@@ -139,7 +141,7 @@
         source: "Amazon Product page style guide",
         effective: "2026-01-01",
         fix:
-          "Write at least three bullets: what it is, what it does, who it is for.",
+          "Write at least one bullet (three or more is better): what it is, what it does, who it is for.",
       },
       {
         id: "attrs-present",
@@ -171,7 +173,7 @@
       "Policy removals (trademark, restricted products) belong to Account Health, not this audit. If Amazon's message names a policy, open a case in Seller Central.",
       "A faint watermark printed across the product itself is hard to read from pixels. Check by eye for text on the product.",
       "Props, packaging and accessories that do not ship in the box cannot be detected from pixels alone. Check by eye that only the product is in the frame.",
-      "Frame fill is measured on the longest side of the product's bounding box. Amazon does not publish its own measurement method, so treat the number as a guide. The model reads about 1 point low on real photos, so a reading within 1 point below the 85% line is treated as passing and flagged as marginal.",
+      "Frame fill is measured on the longest side of the product's bounding box. Amazon does not publish its own measurement method, so treat the number as a guide. The server model reads about 1 point low on real photos, so a server reading within 1 point below the 85% line is treated as passing and flagged as marginal, and the report says the product may be under 85%. When the server cannot be reached, the browser fallback reads 1-3 points low, so a reading near the line is reported as too close to call instead of a guess.",
     ],
   };
 });

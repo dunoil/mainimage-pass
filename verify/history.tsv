@@ -24,3 +24,29 @@ ts	id	event	commit	hash	note	result
 2026-11-29T11:34:37Z	version-stamped	run	689c1d1	17c0c78ff2a56e40	exit 0, 0.7 s	holds
 2026-11-29T11:34:37Z	run-terminates	run	689c1d1	cd4f9820de097905	exit 0, 0.6 s	holds
 2026-11-29T11:34:38Z	pixels-match-answers	run	689c1d1	1ae47ce11538ec8c	exit 0, 0.6 s	holds
+2026-11-29T12:09:57Z	no-false-verdict	run	bb66f80	d3b651e12b537c0b	exit 0, 3.5 s	holds
+2026-11-29T12:10:01Z	compliant-passes	run	bb66f80	d3b651e12b537c0b	exit 0, 3.4 s	holds
+2026-11-29T12:10:04Z	score-is-count	run	bb66f80	f4493178cf0377f6	exit 0, 3.2 s	holds
+2026-11-29T12:10:07Z	overall-rule	run	bb66f80	f4493178cf0377f6	exit 0, 3.3 s	holds
+2026-11-29T12:10:11Z	verdict-names-rule	run	bb66f80	d3b651e12b537c0b	exit 0, 3.6 s	holds
+2026-11-29T12:10:14Z	version-stamped	run	bb66f80	d3b651e12b537c0b	exit 0, 3.9 s	holds
+2026-11-29T12:10:18Z	run-terminates	run	bb66f80	f4493178cf0377f6	exit 0, 3.9 s	holds
+2026-11-29T12:10:22Z	pixels-match-answers	run	bb66f80	24842f8eb4a00e92	exit 0, 5.2 s	holds
+2026-11-29T12:10:37Z	pixels-match-answers	amend	bb66f80	b2db3118758ed448	was {"property":"Pixel measurement matches hand-computed answers on synthetic images: background purity, frame fill, overlay scan and overlay regions","covers":"static/audit/measure.js","command":"node verify/check.cjs","level":"sampled"} evidence: Round 1 judge (F1, F12): the pixel checks now also cover region pruning (a product-connected region is dropped, an isolated badge survives), the background dark share offDarkPct, and the real-word filter in ocr.js, so the checker depends on ocr.js too.	unchecked
+2026-11-29T12:10:39Z	pixels-match-answers	run	bb66f80	b2db3118758ed448	exit 0, 4.2 s	holds
+2026-11-29T12:10:43Z	no-false-verdict	sync	bb66f80	d3b651e12b537c0b	Round 1 review fixes (F1-F25): read the engine/rules/measure/ocr diff, ran node verify/check.cjs (97,200 inputs, 4,666,316 checks, all green), regenerated the red run against the new checker.	holds
+2026-11-29T12:10:43Z	compliant-passes	sync	bb66f80	d3b651e12b537c0b	Round 1 review fixes (F1-F25): read the engine/rules/measure/ocr diff, ran node verify/check.cjs (97,200 inputs, 4,666,316 checks, all green), regenerated the red run against the new checker.	holds
+2026-11-29T12:10:44Z	score-is-count	sync	bb66f80	f4493178cf0377f6	Round 1 review fixes (F1-F25): read the engine/rules/measure/ocr diff, ran node verify/check.cjs (97,200 inputs, 4,666,316 checks, all green), regenerated the red run against the new checker.	holds
+2026-11-29T12:10:44Z	overall-rule	sync	bb66f80	f4493178cf0377f6	Round 1 review fixes (F1-F25): read the engine/rules/measure/ocr diff, ran node verify/check.cjs (97,200 inputs, 4,666,316 checks, all green), regenerated the red run against the new checker.	holds
+2026-11-29T12:10:44Z	verdict-names-rule	sync	bb66f80	d3b651e12b537c0b	Round 1 review fixes (F1-F25): read the engine/rules/measure/ocr diff, ran node verify/check.cjs (97,200 inputs, 4,666,316 checks, all green), regenerated the red run against the new checker.	holds
+2026-11-29T12:10:44Z	version-stamped	sync	bb66f80	d3b651e12b537c0b	Round 1 review fixes (F1-F25): read the engine/rules/measure/ocr diff, ran node verify/check.cjs (97,200 inputs, 4,666,316 checks, all green), regenerated the red run against the new checker.	holds
+2026-11-29T12:10:45Z	run-terminates	sync	bb66f80	f4493178cf0377f6	Round 1 review fixes (F1-F25): read the engine/rules/measure/ocr diff, ran node verify/check.cjs (97,200 inputs, 4,666,316 checks, all green), regenerated the red run against the new checker.	holds
+2026-11-29T12:10:45Z	pixels-match-answers	sync	bb66f80	b2db3118758ed448	Round 1 review fixes (F1-F25): read the engine/rules/measure/ocr diff, ran node verify/check.cjs (97,200 inputs, 4,666,316 checks, all green), regenerated the red run against the new checker.	holds
+2026-11-29T12:10:47Z	no-false-verdict	run	bb66f80	d3b651e12b537c0b	exit 0, 3.5 s	holds
+2026-11-29T12:10:51Z	compliant-passes	run	bb66f80	d3b651e12b537c0b	exit 0, 3.5 s	holds
+2026-11-29T12:10:54Z	score-is-count	run	bb66f80	f4493178cf0377f6	exit 0, 3.6 s	holds
+2026-11-29T12:10:58Z	overall-rule	run	bb66f80	f4493178cf0377f6	exit 0, 3.2 s	holds
+2026-11-29T12:11:01Z	verdict-names-rule	run	bb66f80	d3b651e12b537c0b	exit 0, 3.4 s	holds
+2026-11-29T12:11:04Z	version-stamped	run	bb66f80	d3b651e12b537c0b	exit 0, 3.5 s	holds
+2026-11-29T12:11:08Z	run-terminates	run	bb66f80	f4493178cf0377f6	exit 0, 3.3 s	holds
+2026-11-29T12:11:11Z	pixels-match-answers	run	bb66f80	b2db3118758ed448	exit 0, 3.8 s	holds

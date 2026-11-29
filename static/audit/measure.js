@@ -54,6 +54,7 @@
     var pure = 0;
     var near = 0;
     var off = 0;
+    var offDark = 0;
     var offMinChannel = 255;
     var count = 0;
     for (var y = 0; y < h; y += stride) {
@@ -69,12 +70,13 @@
         else if (minCh >= NEAR_WHITE) near++;
         else {
           off++;
+          if (minCh < 180) offDark++;
           if (minCh < offMinChannel) offMinChannel = minCh;
         }
       }
     }
     if (count === 0) {
-      return { sampleCount: 0, purePct: 0, nearPct: 0, offPct: 0, offMinChannel: 255 };
+      return { sampleCount: 0, purePct: 0, nearPct: 0, offPct: 0, offMinChannel: 255, offDarkPct: 0 };
     }
     return {
       sampleCount: count,
@@ -82,6 +84,11 @@
       nearPct: (near / count) * 100,
       offPct: (off / count) * 100,
       offMinChannel: off === 0 ? 255 : offMinChannel,
+      /* Share of samples darker than channel 180. The engine fails
+       * the background on this share, not on the single darkest
+       * pixel, so one dust speck cannot fail a white background.
+       * Found by the round 1 judge (F12). */
+      offDarkPct: (offDark / count) * 100,
     };
   }
 
@@ -297,6 +304,113 @@
       return { bbox: r, pixels: r.pixels, corner: corner };
     });
   }
+  /* Flood-fill the background from the four corners, at the image's
+   * own resolution. Same approach as segmentSubject (which works on a
+   * downscaled grid): a pixel counts as background when it is within
+   * FLOOD_THRESH of the corner it was reached from. Returns a
+   * Uint8Array, 1 for background, 0 for subject. */
+  function floodBackground(img) {
+    var w = img.width;
+    var h = img.height;
+    var filled = new Uint8Array(w * h);
+    var stack = [];
+    var seeds = [
+      [0, 0],
+      [w - 1, 0],
+      [0, h - 1],
+      [w - 1, h - 1],
+    ];
+    for (var s = 0; s < seeds.length; s++) {
+      var seed = seeds[s];
+      var si = seed[1] * w + seed[0];
+      if (filled[si]) continue;
+      var base = pixelAt(img, seed[0], seed[1]);
+      stack.push(seed);
+      while (stack.length) {
+        var cur = stack.pop();
+        var cx = cur[0];
+        var cy = cur[1];
+        var ci = cy * w + cx;
+        if (filled[ci]) continue;
+        var cp = pixelAt(img, cx, cy);
+        var d = Math.max(
+          Math.abs(cp[0] - base[0]),
+          Math.abs(cp[1] - base[1]),
+          Math.abs(cp[2] - base[2])
+        );
+        if (d > FLOOD_THRESH) continue;
+        filled[ci] = 1;
+        if (cx > 0) stack.push([cx - 1, cy]);
+        if (cx < w - 1) stack.push([cx + 1, cy]);
+        if (cy > 0) stack.push([cx, cy - 1]);
+        if (cy < h - 1) stack.push([cx, cy + 1]);
+      }
+    }
+    return filled;
+  }
+
+  /* Drop overlay regions that are the product itself. A suspicious
+   * region is product, not an overlay, when its pixels connect through
+   * subject pixels to the middle of the frame: the dark sole of a shoe
+   * touches the border band and reads as a region, but it is one piece
+   * with the shoe. A real badge is an isolated island in the corner,
+   * separated from the product by background, so it survives. A region
+   * with no subject pixels at all (sitting on background) also
+   * survives. Found by the round 1 judge (F1): the clean shoe failed
+   * the overlay rule on OCR gibberish read from its own sole. */
+  function pruneProductRegions(img, regions) {
+    if (!regions || regions.length === 0) return [];
+    var w = img.width;
+    var h = img.height;
+    var filled = floodBackground(img);
+    var cx0 = Math.floor(w * 0.25);
+    var cx1 = Math.ceil(w * 0.75);
+    var cy0 = Math.floor(h * 0.25);
+    var cy1 = Math.ceil(h * 0.75);
+    return regions.filter(function (r) {
+      var seen = new Uint8Array(w * h);
+      var stack = [];
+      var x0 = Math.max(0, r.bbox.x0);
+      var y0 = Math.max(0, r.bbox.y0);
+      var x1 = Math.min(w, r.bbox.x1);
+      var y1 = Math.min(h, r.bbox.y1);
+      for (var y = y0; y < y1; y++) {
+        for (var x = x0; x < x1; x++) {
+          var i = y * w + x;
+          if (!filled[i] && !seen[i]) {
+            seen[i] = 1;
+            stack.push([x, y]);
+          }
+        }
+      }
+      /* No subject pixels in the region: it sits on background, so it
+       * is an overlay candidate, not product. */
+      if (stack.length === 0) return true;
+      while (stack.length) {
+        var cur = stack.pop();
+        var px = cur[0];
+        var py = cur[1];
+        if (px >= cx0 && px < cx1 && py >= cy0 && py < cy1) return false;
+        var nb = [
+          [px - 1, py],
+          [px + 1, py],
+          [px, py - 1],
+          [px, py + 1],
+        ];
+        for (var n = 0; n < nb.length; n++) {
+          var nx = nb[n][0];
+          var ny = nb[n][1];
+          if (nx < 0 || nx >= w || ny < 0 || ny >= h) continue;
+          var ni = ny * w + nx;
+          if (filled[ni] || seen[ni]) continue;
+          seen[ni] = 1;
+          stack.push([nx, ny]);
+        }
+      }
+      return true;
+    });
+  }
+
   function overlayPixelScan(img) {
     var w = img.width;
     var h = img.height;
@@ -337,5 +451,6 @@
     segmentSubject: segmentSubject,
     overlayPixelScan: overlayPixelScan,
     findOverlayRegions: findOverlayRegions,
+    pruneProductRegions: pruneProductRegions,
   };
 });
