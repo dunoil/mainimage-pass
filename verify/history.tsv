@@ -50,3 +50,18 @@ ts	id	event	commit	hash	note	result
 2026-11-29T12:11:04Z	version-stamped	run	bb66f80	d3b651e12b537c0b	exit 0, 3.5 s	holds
 2026-11-29T12:11:08Z	run-terminates	run	bb66f80	f4493178cf0377f6	exit 0, 3.3 s	holds
 2026-11-29T12:11:11Z	pixels-match-answers	run	bb66f80	b2db3118758ed448	exit 0, 3.8 s	holds
+2026-11-29T12:47:27Z	no-false-verdict	run	59f3faa	5372dec434c2fd21	exit 0, 5 s	holds
+2026-11-29T12:47:32Z	compliant-passes	run	59f3faa	5372dec434c2fd21	exit 0, 4.9 s	holds
+2026-11-29T12:47:37Z	score-is-count	run	59f3faa	48acae609e6f5a5b	exit 0, 5.6 s	holds
+2026-11-29T12:47:42Z	overall-rule	run	59f3faa	48acae609e6f5a5b	exit 0, 5.1 s	holds
+2026-11-29T12:47:47Z	verdict-names-rule	run	59f3faa	5372dec434c2fd21	exit 0, 5.4 s	holds
+2026-11-29T12:47:53Z	version-stamped	run	59f3faa	5372dec434c2fd21	exit 0, 5 s	holds
+2026-11-29T12:47:58Z	run-terminates	run	59f3faa	48acae609e6f5a5b	exit 0, 5.4 s	holds
+2026-11-29T12:48:03Z	pixels-match-answers	run	59f3faa	b2db3118758ed448	exit 0, 5.5 s	holds
+2026-11-29T12:48:20Z	no-false-verdict	sync	59f3faa	5372dec434c2fd21	Round 2 F3: engine reports UNMEASURED (not throw or FAIL) when a measurement omits fields; checker spec updated with missing-field model cases; checker PASS, 155520 inputs, 7444400 checks; red runs regenerated.	holds
+2026-11-29T12:48:20Z	compliant-passes	sync	59f3faa	5372dec434c2fd21	Round 2 F3: engine reports UNMEASURED (not throw or FAIL) when a measurement omits fields; checker spec updated with missing-field model cases; checker PASS, 155520 inputs, 7444400 checks; red runs regenerated.	holds
+2026-11-29T12:48:21Z	score-is-count	sync	59f3faa	48acae609e6f5a5b	Round 2 F3: engine reports UNMEASURED (not throw or FAIL) when a measurement omits fields; checker spec updated with missing-field model cases; checker PASS, 155520 inputs, 7444400 checks; red runs regenerated.	holds
+2026-11-29T12:48:21Z	overall-rule	sync	59f3faa	48acae609e6f5a5b	Round 2 F3: engine reports UNMEASURED (not throw or FAIL) when a measurement omits fields; checker spec updated with missing-field model cases; checker PASS, 155520 inputs, 7444400 checks; red runs regenerated.	holds
+2026-11-29T12:48:21Z	verdict-names-rule	sync	59f3faa	5372dec434c2fd21	Round 2 F3: engine reports UNMEASURED (not throw or FAIL) when a measurement omits fields; checker spec updated with missing-field model cases; checker PASS, 155520 inputs, 7444400 checks; red runs regenerated.	holds
+2026-11-29T12:48:21Z	version-stamped	sync	59f3faa	5372dec434c2fd21	Round 2 F3: engine reports UNMEASURED (not throw or FAIL) when a measurement omits fields; checker spec updated with missing-field model cases; checker PASS, 155520 inputs, 7444400 checks; red runs regenerated.	holds
+2026-11-29T12:48:22Z	run-terminates	sync	59f3faa	48acae609e6f5a5b	Round 2 F3: engine reports UNMEASURED (not throw or FAIL) when a measurement omits fields; checker spec updated with missing-field model cases; checker PASS, 155520 inputs, 7444400 checks; red runs regenerated.	holds

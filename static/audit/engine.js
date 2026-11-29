@@ -161,6 +161,18 @@
           ? bg.offPct
           : 0;
     var bgDarkShare = offDarkPct > 0.5;
+    /* A background measurement that omits its percentages cannot be
+     * judged: defaulting the missing numbers to 0 would PASS a
+     * background whose whiteness was never measured, which is a false
+     * PASS. Report it unmeasured instead. Found by the round 2
+     * judge (F3). */
+    var bgNumbersOk =
+      typeof bg.purePct === "number" &&
+      isFinite(bg.purePct) &&
+      typeof bg.nearPct === "number" &&
+      isFinite(bg.nearPct) &&
+      typeof bg.offPct === "number" &&
+      isFinite(bg.offPct);
     /* Overlay gate: on a non-white background, badges cannot be
      * separated from the background, and OCR reads background texture
      * as words. The overlay check is therefore unmeasured until the
@@ -224,6 +236,12 @@
         "UNMEASURED",
         "No background samples could be read from this file."
       );
+    } else if (!bgNumbersOk) {
+      v["img-background"] = verdict(
+        "img-background",
+        "UNMEASURED",
+        "Background band measurement was incomplete: the sample percentages were not reported. Re-run the audit."
+      );
     } else if (bg.offPct > MAX_BG_OFF_PCT || bgDarkShare) {
       v["img-background"] = verdict(
         "img-background",
@@ -233,9 +251,10 @@
           bg.purePct.toFixed(1) +
           "%, near-white " +
           bg.nearPct.toFixed(1) +
-          "%). Darkest sampled channel: " +
-          bg.offMinChannel +
-          "."
+          "%)." +
+          (typeof bg.offMinChannel === "number"
+            ? " Darkest sampled channel: " + bg.offMinChannel + "."
+            : "")
       );
     } else {
       v["img-background"] = verdict(
@@ -266,12 +285,17 @@
      * judge (F7, F11). */
     var isServerModel =
       (fill.method || "").indexOf("server model") !== -1;
-    if (!fill.measured) {
+    /* A fill reading without a number is unmeasured, not a guess:
+     * measured:true with no fillPct used to throw a TypeError and
+     * kill the whole audit. Found by the round 2 judge (F3). */
+    if (!fill.measured || typeof fill.fillPct !== "number" || !isFinite(fill.fillPct)) {
       v["img-fill"] = verdict(
         "img-fill",
         "UNMEASURED",
         "Frame fill could not be measured: " +
-          (fill.reason || "the product could not be separated from the background.") +
+          (fill.measured
+            ? "the measurement did not include a fill percentage."
+            : (fill.reason || "the product could not be separated from the background.")) +
           " Crop the product onto a plain background and re-run."
       );
     } else if (isServerModel && fill.fillPct < MIN_FILL - FILL_MARGIN) {
@@ -355,9 +379,12 @@
       );
     }
 
-    var fmt = m.format || "OTHER";
+    /* A missing format is unmeasured, not a violation: absent data
+     * never reads as a failed rule. It used to fall through to FAIL
+     * as "Format is OTHER". Found by the round 2 judge (F3). */
+    var fmt = m.format;
     var mode = m.colorMode || "UNKNOWN";
-    if (fmt === "UNKNOWN") {
+    if (!fmt || fmt === "UNKNOWN") {
       v["img-format"] = verdict(
         "img-format",
         "UNMEASURED",

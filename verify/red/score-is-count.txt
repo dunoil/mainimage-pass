@@ -1,15 +1,16 @@
 Property checker: Suppression Rescue Audit
-Engine model: 97200 inputs enumerated (exhaustive over the bounded model)
+Engine model: 155520 inputs enumerated (exhaustive over the bounded model)
 Compliant inputs in the model: 72
 Pixel checks: sampled, 11 hand-computed answers
-Checks run: 4666316
-RESULT: FAIL. 97272 failed check(s):
+Checks run: 7444400
+RESULT: FAIL. 155592 failed check(s):
 FAIL [P3] score 11 != PASS count 10
 FAIL [P2] compliant input score 11 != total 10
 FAIL [P3] score 10 != PASS count 9
 FAIL [P3] score 10 != PASS count 9
 FAIL [P3] score 10 != PASS count 9
 FAIL [P3] score 10 != PASS count 9
+FAIL [P3] score 10 != PASS count 9
 FAIL [P3] score 11 != PASS count 10
 FAIL [P2] compliant input score 11 != total 10
 FAIL [P3] score 10 != PASS count 9
@@ -17,11 +18,10 @@ FAIL [P3] score 10 != PASS count 9
 FAIL [P3] score 10 != PASS count 9
 FAIL [P3] score 10 != PASS count 9
 FAIL [P3] score 10 != PASS count 9
-FAIL [P3] score 9 != PASS count 8
-FAIL [P3] score 9 != PASS count 8
-FAIL [P3] score 9 != PASS count 8
-FAIL [P3] score 9 != PASS count 8
 FAIL [P3] score 10 != PASS count 9
 FAIL [P3] score 9 != PASS count 8
 FAIL [P3] score 9 != PASS count 8
-  ... and 97252 more
+FAIL [P3] score 9 != PASS count 8
+FAIL [P3] score 9 != PASS count 8
+FAIL [P3] score 9 != PASS count 8
+  ... and 155572 more

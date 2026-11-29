@@ -1,9 +1,9 @@
 Property checker: Suppression Rescue Audit
-Engine model: 97200 inputs enumerated (exhaustive over the bounded model)
+Engine model: 155520 inputs enumerated (exhaustive over the bounded model)
 Compliant inputs in the model: 72
 Pixel checks: sampled, 11 hand-computed answers
-Checks run: 4666316
-RESULT: FAIL. 1384 failed check(s):
+Checks run: 7444400
+RESULT: FAIL. 3000 failed check(s):
 FAIL [P4] overall PASS with blockerFail=false unmeasured=true
 FAIL [P4] overall PASS with blockerFail=false unmeasured=true
 FAIL [P4] overall PASS with blockerFail=false unmeasured=true
@@ -24,4 +24,4 @@ FAIL [P4] overall PASS with blockerFail=false unmeasured=true
 FAIL [P4] overall PASS with blockerFail=false unmeasured=true
 FAIL [P4] overall PASS with blockerFail=false unmeasured=true
 FAIL [P4] overall PASS with blockerFail=false unmeasured=true
-  ... and 1364 more
+  ... and 2980 more

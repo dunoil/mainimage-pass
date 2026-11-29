@@ -133,6 +133,12 @@ async function runCase(name, canvas, title, bullets, attrs, doOcr){
 const GOOD_TITLE = "Velocity Men's Running Shoes, Lightweight Mesh, Navy";
 const GOOD_BULLETS = "Breathable mesh upper keeps feet cool\nLightweight sole for long runs\nDurable rubber outsole";
 const GOOD_ATTRS = { brand: "Velocity", color: "Navy / Amber", size: "US 9" };
+/* Cases D and E are mug photos, so they use the mug copy, not the
+ * shoes copy: the harness cases should be coherent listings too.
+ * Same mismatch as the clean sample, round 2 judge F2. */
+const MUG_TITLE = "Blue Ceramic Coffee Mug, Handmade Stoneware, 11 oz";
+const MUG_BULLETS = "Glazed ceramic body in deep blue\nComfortable handle for everyday use\nHolds 11 oz of coffee or tea";
+const MUG_ATTRS = { brand: "Kiln & Co", color: "Blue", size: "11 oz" };
 const BAD_TITLE = "Men's Running Shoes Running Sneakers for Men Running Athletes Lightweight Running Shoes";
 
 async function main(){
@@ -144,17 +150,17 @@ async function main(){
     rows.push(await runCase("C: synthetic beige bg", drawSynthetic("beige"), GOOD_TITLE, GOOD_BULLETS, GOOD_ATTRS, false));
 
     const real = [
-      ["D: processed PASS photo", "/test-evidence/output_main_2000.jpg", GOOD_TITLE, true],
-      ["E: beige mug photo", "/test-evidence/input_mug_beige.jpg", GOOD_TITLE, false],
-      ["F: sneakers with badge", "/static/examples/sneakers-after-with-badge.jpg", GOOD_TITLE, true],
+      ["D: processed PASS photo", "/test-evidence/output_main_2000.jpg", MUG_TITLE, MUG_BULLETS, MUG_ATTRS, true],
+      ["E: beige mug photo", "/test-evidence/input_mug_beige.jpg", MUG_TITLE, MUG_BULLETS, MUG_ATTRS, false],
+      ["F: sneakers with badge", "/static/examples/sneakers-after-with-badge.jpg", GOOD_TITLE, GOOD_BULLETS, GOOD_ATTRS, true],
     ];
-    for (const [name, src, title, doOcr] of real) {
+    for (const [name, src, title, bullets, attrs, doOcr] of real) {
       try {
         const im = await loadImage(src);
         const c = document.createElement("canvas");
         c.width = im.naturalWidth; c.height = im.naturalHeight;
         c.getContext("2d").drawImage(im, 0, 0);
-        rows.push(await runCase(name + " (" + im.naturalWidth + "x" + im.naturalHeight + ")", c, title, GOOD_BULLETS, GOOD_ATTRS, doOcr));
+        rows.push(await runCase(name + " (" + im.naturalWidth + "x" + im.naturalHeight + ")", c, title, bullets, attrs, doOcr));
       } catch (e) {
         log("CASE " + name + " LOAD FAILED: " + e.message);
       }

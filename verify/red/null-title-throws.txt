@@ -1,8 +1,8 @@
 Property checker: Suppression Rescue Audit
-Engine model: 97200 inputs enumerated (exhaustive over the bounded model)
+Engine model: 155520 inputs enumerated (exhaustive over the bounded model)
 Compliant inputs in the model: 72
 Pixel checks: sampled, 11 hand-computed answers
-Checks run: 4666314
+Checks run: 7444398
 RESULT: FAIL. 2 failed check(s):
 FAIL [P7] hostile input 0 threw: undefined is not iterable (cannot read property Symbol(Symbol.iterator))
 FAIL [P7] hostile input 2 threw: object null is not iterable (cannot read property Symbol(Symbol.iterator))

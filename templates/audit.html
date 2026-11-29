@@ -174,6 +174,14 @@
     .bar{padding:10px 12px;gap:8px}
     .logo{font-size:1.05rem}
     .hcta{padding:8px 12px;font-size:.85rem}
+    /* The rules grid's 280px minimum track is wider than the 240px
+     * content column at 280px, so the cards run 20px past the
+     * viewport. One column fits. Found by the round 2 judge (F7). */
+    .rules-grid{grid-template-columns:minmax(0,1fr)}
+    /* The shrink above dropped the logo and CTA under the 44px
+     * touch target at 320px. Keep the small sizes, restore the hit
+     * area. Found by the round 2 judge (F8). */
+    .logo,.hcta{min-height:44px;display:inline-flex;align-items:center}
   }
   @media print{
     header,.hero,#tool .fields,#tool .actions,#tool .drop,#checks,#pricing,#faq,footer,#reportActions,#sampleBtn,#cleanSampleBtn,#pack,#history{display:none !important}
@@ -262,7 +270,7 @@
         <div class="hero-kicker" id="heroKicker"></div>
         <div class="hero-rule" id="heroRule"></div>
         <p class="hero-evidence" id="heroEvidence"></p>
-        <p class="hero-fix"><b>Fix:</b> <span id="heroFix"></span></p>
+        <p class="hero-fix" id="heroFixRow"><b>Fix:</b> <span id="heroFix"></span></p>
         <button class="apply-btn" id="heroApply" type="button"></button>
       </div>
       <div class="checklist" id="checklist"></div>

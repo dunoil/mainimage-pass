@@ -1,8 +1,8 @@
 Property checker: Suppression Rescue Audit
-Engine model: 97200 inputs enumerated (exhaustive over the bounded model)
+Engine model: 155520 inputs enumerated (exhaustive over the bounded model)
 Compliant inputs in the model: 72
 Pixel checks: sampled, 11 hand-computed answers
-Checks run: 4666316
+Checks run: 7444400
 RESULT: FAIL. 7 failed check(s):
 FAIL [P8] badge scan found false
 FAIL [P8] badge scan count 0 expected 81

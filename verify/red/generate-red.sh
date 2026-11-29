@@ -40,7 +40,7 @@ seed_and_run() {
 # JPEG passes with false RGB evidence.
 seed_and_run cmyk-false-pass no-false-verdict \
   static/audit/engine.js \
-  '381s/if (mode === "RGB" || mode === "UNKNOWN") {/if (true) {/'
+  '408s/if (mode === "RGB" || mode === "UNKNOWN") {/if (true) {/'
 
 # P2 compliant-passes: the title limit is 50, so the compliant 53-char
 # title fails and no fully compliant input passes overall.
@@ -51,13 +51,13 @@ seed_and_run title-limit-50 compliant-passes \
 # P3 score-is-count: the score is one more than the PASS count.
 seed_and_run score-off-by-one score-is-count \
   static/audit/engine.js \
-  '529s/score: passed.length,/score: passed.length + 1,/'
+  '556s/score: passed.length,/score: passed.length + 1,/'
 
 # P4 overall-rule: overall ignores UNMEASURED, so an audit that could
 # not check a rule still says PASS.
 seed_and_run overall-ignores-unmeasured overall-rule \
   static/audit/engine.js \
-  '540s/blockers.length === 0 && unmeasured.length === 0 ? "PASS" : "FAIL",/blockers.length === 0 ? "PASS" : "FAIL",/'
+  '567s/blockers.length === 0 && unmeasured.length === 0 ? "PASS" : "FAIL",/blockers.length === 0 ? "PASS" : "FAIL",/'
 
 # P5 verdict-names-rule: the engine blanks every verdict's fix, so the
 # verdict no longer names its fix.
