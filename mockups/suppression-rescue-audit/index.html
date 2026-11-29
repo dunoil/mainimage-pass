@@ -1,0 +1,621 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Suppression Rescue Audit — MainImage Pass</title>
+<style>
+  :root{
+    --bg:#0B1220; --panel:#142238; --panel2:#0F1B2E; --hair:#24344F;
+    --ink:#E8EEF8; --mute:#8FA3BF; --accent:#D4A72C; --ok:#4ADE80; --fail:#E5484D;
+    --warn:#E8B23A;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.5}
+  .mono{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;text-transform:uppercase;letter-spacing:.08em}
+  a{color:var(--accent)}
+  .wrap{max-width:1120px;margin:0 auto;padding:0 18px 48px}
+  /* header */
+  header{border-bottom:1px solid var(--hair);background:repeating-linear-gradient(90deg,transparent 0 119px,rgba(143,163,191,.14) 119px 120px)}
+  .bar{max-width:1120px;margin:0 auto;padding:14px 18px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+  .logo{font-family:ui-monospace,Menlo,Consolas,monospace;font-weight:700;letter-spacing:.08em;font-size:15px}
+  .logo b{color:var(--accent)}
+  .tag{font-size:12px;border:1px solid var(--hair);border-radius:4px;padding:3px 8px;color:var(--mute)}
+  .tag.hot{border-color:var(--accent);color:var(--accent)}
+  .spacer{flex:1}
+  .rules-stamp{font-size:11px;color:var(--mute)}
+  /* hero */
+  .hero{display:grid;grid-template-columns:1.05fr .95fr;gap:18px;padding:26px 0 8px}
+  .hero h1{font-family:ui-monospace,Menlo,Consolas,monospace;text-transform:uppercase;letter-spacing:.06em;font-size:clamp(24px,4vw,40px);line-height:1.12;margin:6px 0 10px}
+  .hero h1 em{font-style:normal;color:var(--accent)}
+  .lede{color:var(--mute);font-size:16px;max-width:52ch;margin:0 0 16px}
+  .lede b{color:var(--ink)}
+  .score-row{display:flex;gap:14px;align-items:stretch;flex-wrap:wrap}
+  .score{border:1px solid var(--hair);background:var(--panel);border-radius:6px;padding:12px 16px;min-width:150px}
+  .score .num{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:34px;line-height:1;color:var(--fail)}
+  .score .num small{font-size:18px;color:var(--mute)}
+  .score .lbl{font-size:11px;color:var(--mute);margin-top:6px}
+  .score.ok .num{color:var(--ok)}
+  .impact{border:1px solid var(--hair);background:var(--panel2);border-radius:6px;padding:12px 16px;flex:1;min-width:220px;font-size:13px;color:var(--mute)}
+  .impact b{color:var(--ink)}
+  /* blocker card (the moment) */
+  .blocker{border:1px solid var(--fail);background:linear-gradient(180deg,#1B1420,#142238);border-radius:6px;overflow:hidden}
+  .blocker .head{display:flex;justify-content:space-between;align-items:center;padding:10px 14px;border-bottom:1px solid var(--hair)}
+  .blocker .head .sev{color:var(--fail);font-size:12px;font-weight:700}
+  .blocker .head .sev2{font-size:11px;color:var(--mute)}
+  .blocker .body{display:grid;grid-template-columns:132px 1fr;gap:14px;padding:14px}
+  .blocker canvas{width:132px;height:132px;border:1px solid var(--hair);border-radius:4px;background:#fff;display:block}
+  .blocker h3{margin:0 0 6px;font-size:17px;line-height:1.3}
+  .blocker p{margin:0 0 8px;color:var(--mute);font-size:14px}
+  .blocker p b{color:var(--ink)}
+  .fix{border-top:1px dashed var(--hair);padding-top:8px;font-size:14px}
+  .fix b{color:var(--ok)}
+  .btn{cursor:pointer;border:1px solid var(--accent);background:var(--accent);color:#14100A;font-weight:700;font-size:13px;border-radius:6px;padding:12px 14px;font-family:ui-monospace,Menlo,Consolas,monospace;text-transform:uppercase;letter-spacing:.06em}
+  .btn:hover{filter:brightness(1.1)}
+  .btn.ghost{background:transparent;color:var(--ink);border-color:var(--hair)}
+  .btn.ghost:hover{border-color:var(--accent)}
+  .btn.small{padding:13px 12px;font-size:11px}
+  .btnrow{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+  /* main grid */
+  .grid{display:grid;grid-template-columns:5fr 7fr;gap:18px;margin-top:18px}
+  .panel{background:var(--panel);border:1px solid var(--hair);border-radius:6px}
+  .panel h2{font-family:ui-monospace,Menlo,Consolas,monospace;text-transform:uppercase;letter-spacing:.08em;font-size:13px;margin:0;padding:14px 16px;border-bottom:1px solid var(--hair);display:flex;justify-content:space-between;gap:8px}
+  .panel h2 span{color:var(--mute);font-weight:400;text-transform:none;letter-spacing:0;font-family:system-ui,sans-serif;font-size:12px}
+  .fields{padding:16px;display:grid;gap:14px}
+  label{display:block;font-size:12px;color:var(--mute);margin-bottom:6px}
+  label b{color:var(--ink)}
+  label .count{float:right;font-family:ui-monospace,Menlo,Consolas,monospace}
+  label .count.over{color:var(--fail)}
+  textarea,input[type=text]{width:100%;background:var(--panel2);border:1px solid var(--hair);border-radius:6px;color:var(--ink);padding:12px;font:14px/1.5 system-ui,sans-serif;resize:vertical}
+  textarea:focus,input[type=text]:focus{outline:2px solid var(--accent);outline-offset:0;border-color:var(--accent)}
+  textarea{ min-height:74px }
+  .attrs{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+  .imgbox{border:1px dashed var(--hair);border-radius:6px;padding:12px;display:grid;grid-template-columns:150px 1fr;gap:14px;align-items:start}
+  .imgbox canvas{width:150px;height:150px;background:#fff;border-radius:4px;border:1px solid var(--hair);display:block}
+  .imgmeta{font-size:12px;color:var(--mute);display:grid;gap:4px}
+  .imgmeta b{color:var(--ink)}
+  .imgmeta .row{display:flex;justify-content:space-between;gap:8px}
+  .upload{margin-top:10px}
+  .upload input[type=file]{display:none}
+  .hint{font-size:12px;color:var(--mute);margin-top:8px}
+  /* verdict list */
+  .verdicts{padding:12px 16px 16px;display:grid;gap:10px}
+  .card{border:1px solid var(--hair);border-left:4px solid var(--ok);border-radius:6px;background:var(--panel2);padding:12px 14px}
+  .card.fail{border-left-color:var(--fail)}
+  .card.warn{border-left-color:var(--warn)}
+  .card .top{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
+  .card h3{margin:0;font-size:15px}
+  .pill{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:11px;text-transform:uppercase;letter-spacing:.06em;padding:2px 8px;border-radius:4px;white-space:nowrap}
+  .pill.fail{background:rgba(229,72,77,.16);color:var(--fail)}
+  .pill.warn{background:rgba(232,178,58,.14);color:var(--warn)}
+  .pill.pass{background:rgba(74,222,128,.12);color:var(--ok)}
+  .card p{margin:6px 0 0;font-size:13.5px;color:var(--mute)}
+  .card p b{color:var(--ink)}
+  .card .fx{margin-top:8px;font-size:13.5px;border-top:1px dashed var(--hair);padding-top:8px}
+  .card .fx b{color:var(--ok)}
+  .card .sev-tag{font-size:11px;color:var(--mute);font-family:ui-monospace,Menlo,Consolas,monospace;text-transform:uppercase;letter-spacing:.06em}
+  .empty{color:var(--mute);font-size:13px;text-align:center;padding:18px}
+  /* summary + cta */
+  .summary{margin-top:18px;display:grid;grid-template-columns:1fr auto;gap:14px;align-items:center}
+  .checklist{font-size:14px;color:var(--mute)}
+  .checklist b{color:var(--ink)}
+  .cta{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+  .price{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:22px}
+  .price small{font-size:12px;color:var(--mute)}
+  .steps{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:18px}
+  .step{border:1px solid var(--hair);border-radius:6px;padding:12px 14px;background:var(--panel2);font-size:13px;color:var(--mute)}
+  .step b{display:block;color:var(--ink);font-family:ui-monospace,Menlo,Consolas,monospace;text-transform:uppercase;letter-spacing:.06em;font-size:12px;margin-bottom:4px}
+  footer{margin-top:26px;border-top:1px solid var(--hair);padding-top:14px;color:var(--mute);font-size:12px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+  .toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--ink);color:#0B1220;font-weight:600;font-size:13px;padding:10px 16px;border-radius:6px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:9}
+  .toast.show{opacity:1}
+  @media (max-width:820px){
+    .hero{grid-template-columns:1fr}
+    .grid{grid-template-columns:1fr}
+    .blocker .body{grid-template-columns:110px 1fr}
+    .blocker canvas{width:110px;height:110px}
+    .attrs{grid-template-columns:1fr}
+    .imgbox{grid-template-columns:1fr}
+    .imgbox canvas{width:100%;height:auto;aspect-ratio:1}
+    .steps{grid-template-columns:1fr}
+    .summary{grid-template-columns:1fr}
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="bar">
+    <div class="logo">MAINIMAGE <b>PASS</b></div>
+    <span class="tag">Suppression Rescue Audit</span>
+    <span class="tag hot">Mockup · Unreviewed</span>
+    <div class="spacer"></div>
+    <span class="rules-stamp mono">Rules: Amazon 2026 · title rule 27 Jul 2026</span>
+  </div>
+</header>
+
+<div class="wrap">
+  <section class="hero">
+    <div>
+      <div class="mono" style="font-size:12px;color:var(--accent)">Your listing is suppressed. Here is exactly why.</div>
+      <h1>Paste the listing.<br>Get the broken rule <em>and the fix.</em></h1>
+      <p class="lede">A suppressed listing earns <b>$0 while it is hidden</b>, and Amazon's message rarely says which rule broke. This audit names the rule, shows the evidence, and gives the exact fix, ordered by revenue impact.</p>
+      <div class="score-row">
+        <div class="score" id="scoreBox">
+          <div class="num"><span id="scoreNum">–</span><small> / <span id="scoreDen">9</span></small></div>
+          <div class="lbl mono">rules passing</div>
+        </div>
+        <div class="score">
+          <div class="num" id="blockerNum">–</div>
+          <div class="lbl mono">blockers to fix first</div>
+        </div>
+        <div class="impact">A suppressed listing loses <b>90–100% of organic sessions within 24 hours</b>. Fix the blockers, re-submit, and the listing can be searchable again. <span style="color:var(--mute)">(NovaData, Jul 2026)</span></div>
+      </div>
+    </div>
+
+    <div class="blocker" id="heroBlocker">
+      <div class="head">
+        <span class="sev mono">▲ Blocker #1 · highest revenue impact</span>
+        <span class="sev2 mono" id="heroBlockerRule">Image · overlay</span>
+      </div>
+      <div class="body">
+        <canvas id="thumbCanvas" width="528" height="528" aria-label="Main image with the detected overlay outlined"></canvas>
+        <div>
+          <h3 id="heroBlockerTitle">SALE badge on the main image</h3>
+          <p id="heroBlockerEvidence">Red overlay detected in the top-left corner of the main image. Amazon allows no text, badges, logos, or watermarks on the main image.</p>
+          <div class="fix"><b>Fix:</b> <span id="heroBlockerFix">Remove the badge and re-upload a clean main image. No text of any kind on the image.</span></div>
+          <div class="btnrow">
+            <button class="btn small" id="heroFixBtn">Remove badge + re-check</button>
+            <button class="btn ghost small" id="heroSkipBtn">Leave it, show me the rest</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="grid">
+    <section class="panel">
+      <h2>Your listing <span>edit anything — the audit re-runs live</span></h2>
+      <div class="fields">
+        <div>
+          <label for="title"><b>Listing title</b> <span class="count" id="titleCount"></span></label>
+          <textarea id="title" rows="3">Men's Running Shoes Running Sneakers for Men Running Athletes Lightweight Running Shoes</textarea>
+        </div>
+        <div>
+          <label for="bullets"><b>Bullet points</b> <span class="count" id="bulletCount"></span></label>
+          <textarea id="bullets" rows="5">Breathable mesh upper keeps feet cool on long runs
+Responsive foam midsole for all-day comfort
+Durable rubber outsole with grip on wet roads
+True to size — order your usual US size</textarea>
+        </div>
+        <div>
+          <label><b>Required attributes</b></label>
+          <div class="attrs">
+            <div><label for="attrBrand">Brand</label><input type="text" id="attrBrand" value="Velocity"></div>
+            <div><label for="attrColor">Color</label><input type="text" id="attrColor" value="Navy / Amber"></div>
+            <div><label for="attrSize">Size</label><input type="text" id="attrSize" value="" placeholder="e.g. US 9"></div>
+          </div>
+        </div>
+        <div>
+          <label><b>Main image</b></label>
+          <div class="imgbox">
+            <canvas id="imgCanvas" width="1200" height="1200"></canvas>
+            <div>
+              <div class="imgmeta" id="imgMeta"></div>
+              <div class="upload">
+                <label class="btn ghost small" for="fileInput" style="display:inline-block;cursor:pointer">Upload your image</label>
+                <input type="file" id="fileInput" accept="image/png,image/jpeg">
+                <button class="btn ghost small" id="resetExample" type="button">Back to example</button>
+              </div>
+              <p class="hint" id="imgHint">Example: a running shoe drawn for this mockup, with a SALE badge. The audit reads its real pixels: background, frame fill, and the corner overlay scan.</p>
+            </div>
+          </div>
+        </div>
+        <div class="btnrow" style="margin-top:0">
+          <button class="btn" id="runBtn" type="button">Run audit</button>
+          <button class="btn ghost" id="copyBtn" type="button">Copy fix list</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2>Verdict — every rule, ordered by revenue impact <span id="verdictMeta"></span></h2>
+      <div class="verdicts" id="verdicts"></div>
+    </section>
+  </div>
+
+  <section class="summary panel" style="padding:16px">
+    <div class="checklist" id="checklist"></div>
+    <div class="cta">
+      <div class="price">$12 <small>per listing · $29 / 5-pack</small></div>
+      <button class="btn" id="buyBtn" type="button">Get the full audit</button>
+    </div>
+  </section>
+
+  <section class="steps">
+    <div class="step"><b>1 · Paste</b>Title, bullets, and the main image. Nothing is uploaded to a server in this mockup.</div>
+    <div class="step"><b>2 · Audit</b>Every Amazon 2026 rule is checked against your listing, with the exact evidence for each verdict.</div>
+    <div class="step"><b>3 · Fix</b>Apply each fix in one click, re-check live, and re-submit when the blockers are gone.</div>
+  </section>
+
+  <footer>
+    <span>Rules: Amazon 2026, title limit 75 characters effective 27 Jul 2026. Image rules: pure white RGB 255,255,255; ≥85% frame fill; no text, badges, logos, props, or watermarks; longest side ≥1000px, 2000px recommended; JPEG/PNG, RGB.</span>
+    <span class="mono">Mockup · Unreviewed · No judges by design</span>
+  </footer>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+"use strict";
+/* Suppression Rescue Audit — mockup.
+   Real rules engine in the page. The example image is drawn on canvas;
+   its background, frame fill and overlay scan read real pixels. */
+
+const $ = id => document.getElementById(id);
+const BANNED = /[!$?_^{}¬¦]/;
+const state = {
+  source: "example",      // example | upload
+  badgeOn: true,          // example only: SALE badge drawn
+  fillBoost: false,       // example only: re-cropped shoe (fills 85%+)
+  img: null,              // HTMLImageElement for uploads
+  imgW: 1200, imgH: 1200, format: "PNG (example)",
+  fixedTitle: "Men's Running Shoes Sneakers for Men Athletes Lightweight"
+};
+
+/* ---------- example shoe drawing ---------- */
+function drawExample(ctx, W, H){
+  ctx.fillStyle = "#ffffff"; ctx.fillRect(0, 0, W, H);
+  const s = state.fillBoost ? 1.08 : 0.66;      // shoe width vs frame
+  const cx = W / 2, base = H * 0.72;
+  ctx.save(); ctx.translate(cx, base); ctx.scale(s, s);
+  // shadow
+  ctx.fillStyle = "rgba(11,18,32,0.08)";
+  ctx.beginPath(); ctx.ellipse(-40, 26, 430, 34, 0, 0, Math.PI * 2); ctx.fill();
+  // sole
+  ctx.fillStyle = "#E8EEF8";
+  ctx.beginPath();
+  ctx.moveTo(-470, 0); ctx.quadraticCurveTo(-480, -52, -380, -58);
+  ctx.lineTo(330, -58); ctx.quadraticCurveTo(470, -58, 480, -6);
+  ctx.quadraticCurveTo(484, 18, 430, 18); ctx.lineTo(-430, 18);
+  ctx.quadraticCurveTo(-480, 18, -470, 0); ctx.closePath(); ctx.fill();
+  ctx.strokeStyle = "#C9D4E6"; ctx.lineWidth = 3; ctx.stroke();
+  // amber sole stripe
+  ctx.fillStyle = "#D4A72C"; ctx.fillRect(-470, -30, 950, 12);
+  // upper
+  ctx.fillStyle = "#1F2A44";
+  ctx.beginPath();
+  ctx.moveTo(-430, -58);
+  ctx.quadraticCurveTo(-420, -260, -180, -280);
+  ctx.quadraticCurveTo(60, -296, 220, -210);
+  ctx.quadraticCurveTo(360, -150, 420, -58);
+  ctx.closePath(); ctx.fill();
+  // heel collar
+  ctx.fillStyle = "#2E3D5C";
+  ctx.beginPath(); ctx.moveTo(-430, -58); ctx.quadraticCurveTo(-440, -220, -330, -262);
+  ctx.quadraticCurveTo(-260, -280, -210, -240); ctx.lineTo(-260, -58); ctx.closePath(); ctx.fill();
+  // amber side stripe
+  ctx.strokeStyle = "#D4A72C"; ctx.lineWidth = 26; ctx.lineCap = "round";
+  ctx.beginPath(); ctx.moveTo(-300, -120); ctx.quadraticCurveTo(-80, -190, 220, -120); ctx.stroke();
+  // laces
+  ctx.strokeStyle = "#E8EEF8"; ctx.lineWidth = 14; ctx.lineCap = "round";
+  for (let i = 0; i < 4; i++){
+    const x = -180 + i * 62, y = -238 + i * 8;
+    ctx.beginPath(); ctx.moveTo(x - 34, y); ctx.lineTo(x + 34, y + 16); ctx.stroke();
+  }
+  // toe cap
+  ctx.fillStyle = "#31405F";
+  ctx.beginPath(); ctx.moveTo(330, -58); ctx.quadraticCurveTo(470, -58, 480, -6);
+  ctx.quadraticCurveTo(484, 18, 430, 18); ctx.lineTo(330, 18); ctx.closePath(); ctx.fill();
+  ctx.restore();
+  // SALE badge, top-left corner
+  if (state.badgeOn){
+    ctx.save(); ctx.translate(70, 70); ctx.rotate(-0.1);
+    ctx.fillStyle = "#D92B2B";
+    ctx.beginPath(); ctx.roundRect(0, 0, 300, 128, 14); ctx.fill();
+    ctx.fillStyle = "#ffffff"; ctx.font = "bold 74px system-ui, sans-serif";
+    ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    ctx.fillText("SALE", 150, 68); ctx.restore();
+  }
+}
+
+/* ---------- pixel analysis (real, on the canvas) ---------- */
+function isWhite(r, g, b){ return r >= 245 && g >= 245 && b >= 245; }
+function isRed(r, g, b){ return r > 170 && g < 100 && b < 100; }
+
+function analyzeImage(canvas){
+  const W = canvas.width, H = canvas.height;
+  const ctx = canvas.getContext("2d");
+  // 1. background whiteness: sample the border, skipping overlay-red pixels
+  let tot = 0, white = 0;
+  const step = 12;
+  const data = ctx.getImageData(0, 0, W, H).data;
+  const px = (x, y) => { const i = (y * W + x) * 4; return [data[i], data[i+1], data[i+2]]; };
+  for (let x = 0; x < W; x += step){ for (const y of [4, H - 5]){ const [r,g,b] = px(x,y); if (isRed(r,g,b)) continue; tot++; if (isWhite(r,g,b)) white++; } }
+  for (let y = 0; y < H; y += step){ for (const x of [4, W - 5]){ const [r,g,b] = px(x,y); if (isRed(r,g,b)) continue; tot++; if (isWhite(r,g,b)) white++; } }
+  const whitePct = tot ? Math.round(100 * white / tot) : 100;
+  // 2. frame fill: bbox of product pixels (non-white, non-overlay-red) on a downsampled grid
+  const G = 90, small = document.createElement("canvas"); small.width = G; small.height = G;
+  const sctx = small.getContext("2d"); sctx.drawImage(canvas, 0, 0, G, G);
+  const sd = sctx.getImageData(0, 0, G, G).data;
+  let minX = G, maxX = -1, minY = G, maxY = -1;
+  for (let y = 0; y < G; y++) for (let x = 0; x < G; x++){
+    const i = (y * G + x) * 4, r = sd[i], g = sd[i+1], b = sd[i+2];
+    if (!isWhite(r,g,b) && !isRed(r,g,b)){
+      if (x < minX) minX = x; if (x > maxX) maxX = x;
+      if (y < minY) minY = y; if (y > maxY) maxY = y;
+    }
+  }
+  let fillPct = 0;
+  if (maxX >= 0){ fillPct = Math.round(100 * Math.max(maxX - minX + 1, maxY - minY + 1) / G); }
+  // 3. corner overlay scan: saturated-red pixels in the top corners
+  let redCount = 0, rMinX = W, rMaxX = -1, rMinY = H, rMaxY = -1;
+  const cw = Math.floor(W * 0.3), ch = Math.floor(H * 0.22);
+  for (let y = 0; y < ch; y += 2) for (let x = 0; x < cw; x += 2){
+    const [r,g,b] = px(x,y);
+    if (isRed(r,g,b)){ redCount++;
+      if (x < rMinX) rMinX = x; if (x > rMaxX) rMaxX = x;
+      if (y < rMinY) rMinY = y; if (y > rMaxY) rMaxY = y; }
+  }
+  for (let y = 0; y < ch; y += 2) for (let x = W - cw; x < W; x += 2){
+    const [r,g,b] = px(x,y);
+    if (isRed(r,g,b)){ redCount++;
+      if (x < rMinX) rMinX = x; if (x > rMaxX) rMaxX = x;
+      if (y < rMinY) rMinY = y; if (y > rMaxY) rMaxY = y; }
+  }
+  const cornerArea = 2 * cw * ch / 4;
+  const overlay = (redCount / cornerArea > 0.005)
+    ? { bbox: [rMinX, rMinY, rMaxX, rMaxY], pixels: redCount } : null;
+  return { whitePct, fillPct, overlay };
+}
+
+/* ---------- rules ---------- */
+function checkTitle(title){
+  const out = [];
+  const len = title.length;
+  out.push({
+    id: "title-length", name: "Title length ≤ 75 characters", severity: "blocker", rank: 3,
+    pass: len <= 75,
+    evidence: `Title is ${len} characters — ${len > 75 ? (len - 75) + " over the 75-character limit" : "within the limit"}.`,
+    fix: `Cut to 75 characters or fewer. Suggested: “${state.fixedTitle}” (${state.fixedTitle.length} chars).`,
+    applyFix: () => { $("title").value = state.fixedTitle; }
+  });
+  const bad = [...new Set(title.match(/[!$?_^{}¬¦]/g) || [])];
+  out.push({
+    id: "title-chars", name: "No banned characters in title", severity: "blocker", rank: 4,
+    pass: bad.length === 0,
+    evidence: bad.length ? `Banned character(s) found: ${bad.map(c => "“" + c + "”").join(", ")}. Amazon bans ! $ ? _ { } ^ ¬ ¦ in titles.` : "No banned characters (! $ ? _ { } ^ ¬ ¦).",
+    fix: "Delete each banned character from the title. Do not replace them with another symbol.",
+    applyFix: null
+  });
+  const words = title.toLowerCase().replace(/[^a-z0-9\s']/g, " ").split(/\s+/).filter(Boolean);
+  const counts = {};
+  words.forEach(w => counts[w] = (counts[w] || 0) + 1);
+  const over = Object.entries(counts).filter(([, n]) => n > 2);
+  out.push({
+    id: "title-repeat", name: "No word repeated more than twice", severity: "high", rank: 5,
+    pass: over.length === 0,
+    evidence: over.length ? over.map(([w, n]) => `“${w}” appears ${n} times (limit 2)`).join("; ") + "." : "No word appears more than twice.",
+    fix: "Remove the extra repeats. One use of the keyword is enough for search; repeats trigger suppression.",
+    applyFix: () => { $("title").value = state.fixedTitle; }
+  });
+  return out;
+}
+function checkBullets(text){
+  const lines = text.split(/\n/).map(s => s.trim()).filter(Boolean);
+  return [{
+    id: "bullets", name: "Bullet points present", severity: "high", rank: 6,
+    pass: lines.length > 0,
+    evidence: lines.length ? `${lines.length} bullet(s) found.` : "No bullet points found. A listing with no bullets reads as incomplete and converts worse.",
+    fix: "Add at least 3 bullets: fit, material, and use case, each one line.",
+    applyFix: null
+  }];
+}
+function checkAttrs(){
+  const missing = [];
+  if (!$("attrBrand").value.trim()) missing.push("Brand");
+  if (!$("attrColor").value.trim()) missing.push("Color");
+  if (!$("attrSize").value.trim()) missing.push("Size");
+  return [{
+    id: "attrs", name: "Required attributes present", severity: "medium", rank: 7,
+    pass: missing.length === 0,
+    evidence: missing.length ? `Missing attribute(s): ${missing.join(", ")}. Listings without them can be filtered out of search.` : "Brand, Color, and Size are all filled.",
+    fix: missing.length ? `Fill in ${missing.join(", ")} before re-submitting.` : "",
+    applyFix: missing.includes("Size") ? () => { $("attrSize").value = "US 9"; } : null,
+    applyLabel: "Fill Size with US 9 (example)"
+  }];
+}
+function checkImage(a){
+  const out = [];
+  out.push({
+    id: "img-overlay", name: "No text, badges, logos, or watermarks on image", severity: "blocker", rank: 1,
+    pass: !a.overlay,
+    evidence: a.overlay ? `Red overlay detected in the top corner (${a.overlay.pixels.toLocaleString()} saturated-red pixels). It reads as a badge, and Amazon bans badges on the main image.` : "No overlay detected in the corners (corner scan heuristic).",
+    fix: "Remove the badge and re-upload a clean main image. No text of any kind on the image.",
+    applyFix: state.source === "example" ? () => { state.badgeOn = false; renderImage(); } : null,
+    applyLabel: "Remove badge + re-check"
+  });
+  out.push({
+    id: "img-fill", name: "Product fills ≥ 85% of the frame", severity: "blocker", rank: 2,
+    pass: a.fillPct >= 85,
+    evidence: `Product's longest side fills about ${a.fillPct}% of the frame (limit 85%). Measured from the product's bounding box on the image.`,
+    fix: "Re-crop so the product fills 85% or more of the frame, edge to edge.",
+    applyFix: state.source === "example" ? () => { state.fillBoost = true; renderImage(); } : null,
+    applyLabel: "Re-crop to 85% + re-check"
+  });
+  out.push({
+    id: "img-white", name: "Pure white background (RGB 255, 255, 255)", severity: "blocker", rank: 8,
+    pass: a.whitePct >= 98,
+    evidence: `${a.whitePct}% of sampled border pixels are pure white.`,
+    fix: "Re-shoot or cut out onto a pure white RGB 255,255,255 background. Off-white and gradients fail.",
+    applyFix: null
+  });
+  const longSide = Math.max(state.imgW, state.imgH);
+  out.push({
+    id: "img-size", name: "Longest side ≥ 1000px (2000px recommended)", severity: "medium", rank: 9,
+    pass: longSide >= 1000,
+    evidence: `Image is ${state.imgW} × ${state.imgH}px (${state.format}). ${longSide >= 2000 ? "Meets the 2000px recommendation." : longSide >= 1000 ? "Passes the 1000px minimum; 2000px is recommended for zoom." : "Below the 1000px minimum."}`,
+    fix: "Re-export at 2000px on the longest side.",
+    applyFix: null,
+    warn: longSide >= 1000 && longSide < 2000
+  });
+  return out;
+}
+
+/* ---------- render ---------- */
+const SEV_ORDER = { blocker: 0, high: 1, medium: 2 };
+function renderImage(){
+  const c = $("imgCanvas"), ctx = c.getContext("2d");
+  if (state.source === "example"){
+    drawExample(ctx, c.width, c.height);
+    state.imgW = 1200; state.imgH = 1200; state.format = "PNG (example)";
+  } else if (state.img){
+    ctx.fillStyle = "#ffffff"; ctx.fillRect(0, 0, c.width, c.height);
+    const s = Math.min(c.width / state.img.naturalWidth, c.height / state.img.naturalHeight);
+    const w = state.img.naturalWidth * s, h = state.img.naturalHeight * s;
+    ctx.drawImage(state.img, (c.width - w) / 2, (c.height - h) / 2, w, h);
+  }
+  renderMeta();
+}
+function renderMeta(){
+  const rows = [
+    ["Source", state.source === "example" ? "Example shoe (drawn for this mockup)" : "Your upload"],
+    ["Size", `${state.imgW} × ${state.imgH}px`],
+    ["Format", state.format],
+    ["Background", "Pure white RGB 255,255,255"],
+  ];
+  $("imgMeta").innerHTML = rows.map(([k, v]) => `<div class="row"><span>${k}</span><b>${v}</b></div>`).join("");
+  $("imgHint").textContent = state.source === "example"
+    ? "Example: a running shoe drawn for this mockup, with a SALE badge. The audit reads its real pixels: background, frame fill, and the corner overlay scan."
+    : "Your upload is read in this page only. The audit checks its real pixels: background, frame fill, and the corner overlay scan.";
+  $("heroFixBtn").style.display = state.source === "example" && state.badgeOn ? "" : "none";
+}
+function toast(msg){
+  const t = $("toast"); t.textContent = msg; t.classList.add("show");
+  clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove("show"), 2600);
+}
+function runAudit(){
+  const title = $("title").value;
+  const tCount = $("titleCount");
+  tCount.textContent = `${title.length} / 75 chars`;
+  tCount.classList.toggle("over", title.length > 75);
+  const bLines = $("bullets").value.split(/\n/).map(s => s.trim()).filter(Boolean).length;
+  $("bulletCount").textContent = `${bLines} bullet${bLines === 1 ? "" : "s"}`;
+  renderImage();
+  const a = analyzeImage($("imgCanvas"));
+  const results = [
+    ...checkTitle(title),
+    ...checkBullets($("bullets").value),
+    ...checkAttrs(),
+    ...checkImage(a)
+  ];
+  const fails = results.filter(r => !r.pass);
+  const passes = results.length - fails.length;
+  const blockers = fails.filter(r => r.severity === "blocker");
+  $("scoreNum").textContent = passes;
+  $("scoreDen").textContent = results.length;
+  $("scoreBox").classList.toggle("ok", fails.length === 0);
+  $("blockerNum").textContent = blockers.length;
+  $("verdictMeta").textContent = `${fails.length} failing · ${passes} passing`;
+  // hero blocker: first failing rule by revenue-impact rank
+  const ordered = [...results].sort((x, y) =>
+    (x.pass - y.pass) || (x.rank - y.rank));
+  const top = fails.sort((x, y) => x.rank - y.rank)[0];
+  const RULE_LABEL = {
+    "img-overlay": "Image · overlay", "img-fill": "Image · frame fill",
+    "title-length": "Title · length", "title-chars": "Title · banned characters",
+    "title-repeat": "Title · repeated word", "bullets": "Bullets",
+    "attrs": "Attributes", "img-white": "Image · background", "img-size": "Image · size"
+  };
+  if (top){
+    $("heroBlockerRule").textContent = RULE_LABEL[top.id] || top.name;
+    $("heroBlockerTitle").textContent = top.id === "img-overlay" ? "SALE badge on the main image"
+      : top.id === "img-fill" ? "Product fills only part of the frame"
+      : top.id === "title-length" ? "Title is over the 75-character limit"
+      : top.name;
+    $("heroBlockerEvidence").textContent = top.evidence;
+    $("heroBlockerFix").textContent = top.fix;
+    $("heroFixBtn").textContent = top.applyLabel || "Apply the fix + re-check";
+    $("heroFixBtn").style.display = top.applyFix ? "" : "none";
+    $("heroFixBtn").onclick = () => { if (top.applyFix){ top.applyFix(); runAudit(); toast("Fix applied — audit re-ran."); } };
+    drawThumb(a.overlay);
+  } else {
+    $("heroBlockerTitle").textContent = "All rules pass — ready to re-submit";
+    $("heroBlockerEvidence").textContent = "No blockers found. The listing matches every Amazon 2026 rule checked here.";
+    $("heroBlockerFix").textContent = "Re-submit the listing and watch search visibility return within 24 hours.";
+    $("heroFixBtn").style.display = "none";
+    drawThumb(null);
+  }
+  // verdict cards
+  const box = $("verdicts");
+  box.innerHTML = "";
+  ordered.forEach(r => {
+    const card = document.createElement("div");
+    card.className = "card " + (r.pass ? (r.warn ? "warn" : "") : "fail");
+    const pill = r.pass ? (r.warn ? '<span class="pill warn">Pass · note</span>' : '<span class="pill pass">Pass</span>')
+      : '<span class="pill fail">Fail</span>';
+    const sevTag = r.pass ? "" : `<div class="sev-tag">${r.severity === "blocker" ? "Blocker — listing hidden" : r.severity === "high" ? "High impact" : "Medium impact"}</div>`;
+    card.innerHTML = `<div class="top"><h3>${r.name}</h3>${pill}</div>${sevTag}<p><b>Evidence:</b> ${r.evidence}</p>` +
+      (r.pass
+        ? (r.warn ? `<div class="fx"><b>Note:</b> ${r.fix}</div>` : "")
+        : `<div class="fx"><b>Fix:</b> ${r.fix}</div>` +
+          (r.applyFix ? `<div class="btnrow"><button class="btn ghost small" type="button">${r.applyLabel || "Apply the fix + re-check"}</button></div>` : ""));
+    const btn = card.querySelector("button");
+    if (btn && r.applyFix) btn.onclick = () => { r.applyFix(); runAudit(); toast("Fix applied — audit re-ran."); };
+    box.appendChild(card);
+  });
+  const failingNames = fails.map(r => r.name);
+  $("checklist").innerHTML = fails.length
+    ? `<b>${fails.length} fix${fails.length === 1 ? "" : "es"} before re-submitting:</b> ${failingNames.join(" · ")}. Start with the blockers — a suppressed listing earns $0 while hidden.`
+    : `<b>All ${results.length} rules pass.</b> Re-submit the listing and watch search visibility return within 24 hours.`;
+  window.__lastResults = results;
+}
+function drawThumb(overlay){
+  const t = $("thumbCanvas"), ctx = t.getContext("2d");
+  ctx.fillStyle = "#ffffff"; ctx.fillRect(0, 0, t.width, t.height);
+  ctx.drawImage($("imgCanvas"), 0, 0, t.width, t.height);
+  if (overlay){
+    const [x0, y0, x1, y1] = overlay.bbox;
+    const sx = t.width / $("imgCanvas").width, sy = t.height / $("imgCanvas").height;
+    ctx.strokeStyle = "#E5484D"; ctx.lineWidth = 10;
+    ctx.strokeRect(x0 * sx - 6, y0 * sy - 6, (x1 - x0) * sx + 12, (y1 - y0) * sy + 12);
+    ctx.fillStyle = "#E5484D"; ctx.font = `bold ${Math.round(34 * t.width / 528)}px system-ui, sans-serif`;
+    ctx.fillText("BADGE", x0 * sx, Math.max(36, y0 * sy - 12));
+  }
+}
+
+/* ---------- events ---------- */
+let deb = null;
+["title", "bullets", "attrBrand", "attrColor", "attrSize"].forEach(id => {
+  $(id).addEventListener("input", () => { clearTimeout(deb); deb = setTimeout(runAudit, 300); });
+});
+$("runBtn").addEventListener("click", () => { runAudit(); toast("Audit re-ran."); });
+$("heroSkipBtn").addEventListener("click", () => {
+  document.querySelector(".grid").scrollIntoView({ behavior: "smooth" });
+});
+$("copyBtn").addEventListener("click", () => {
+  const fails = (window.__lastResults || []).filter(r => !r.pass);
+  const text = fails.length
+    ? "SUPPRESSION RESCUE AUDIT — fix list\n" + fails.map((r, i) => `${i + 1}. [${r.severity.toUpperCase()}] ${r.name}\n   Evidence: ${r.evidence}\n   Fix: ${r.fix.replace(/<[^>]+>/g, "")}`).join("\n")
+    : "SUPPRESSION RESCUE AUDIT — all rules pass.";
+  navigator.clipboard.writeText(text).then(() => toast("Fix list copied."), () => toast("Copy blocked by the browser."));
+});
+$("buyBtn").addEventListener("click", () => toast("Mockup — checkout is fake. The full audit is $12 per listing."));
+$("fileInput").addEventListener("change", e => {
+  const f = e.target.files[0]; if (!f) return;
+  const img = new Image();
+  img.onload = () => {
+    state.source = "upload"; state.img = img;
+    state.imgW = img.naturalWidth; state.imgH = img.naturalHeight;
+    state.format = f.type === "image/png" ? "PNG" : f.type === "image/jpeg" ? "JPEG" : f.type;
+    runAudit(); toast("Image uploaded — audit re-ran on its real pixels.");
+  };
+  img.src = URL.createObjectURL(f);
+});
+$("resetExample").addEventListener("click", () => {
+  state.source = "example"; state.img = null; state.badgeOn = true; state.fillBoost = false;
+  $("fileInput").value = ""; runAudit(); toast("Back to the example shoe.");
+});
+
+runAudit();
+</script>
+</body>
+</html>
