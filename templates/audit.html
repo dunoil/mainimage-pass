@@ -18,7 +18,8 @@
   .logo span{color:var(--brand)}
   .navlink{color:var(--mut);font-weight:600;text-decoration:none;font-size:1rem;white-space:nowrap;padding:10px 8px;display:inline-block}
   .navlink:hover{color:var(--ink)}
-  .hcta{background:var(--brand);color:#fff;font-weight:700;padding:10px 18px;border-radius:999px;text-decoration:none;font-size:.95rem;white-space:nowrap}
+  .hcta{background:var(--brand);color:#fff;font-weight:700;padding:10px 18px;border-radius:999px;text-decoration:none;font-size:.95rem;white-space:nowrap;transition:background .2s ease,transform .15s ease}
+  .hcta:active{transform:scale(.98)}
   .hcta:hover{background:var(--brand-d)}
   .hero{padding:44px 0 10px;text-align:center}
   .hero h1{font-size:clamp(1.9rem,6vw,2.7rem);line-height:1.14;margin:.1em 0 .35em}
@@ -120,6 +121,7 @@
   .pack-table{border-collapse:collapse;width:100%;background:#fff}
   .pack-table th{font-family:ui-monospace,Menlo,Consolas,monospace;text-transform:uppercase;letter-spacing:.06em;font-size:.9rem;background:var(--bg)}
   .pack-table td:nth-child(2){font-family:ui-monospace,Menlo,Consolas,monospace;font-weight:700}
+  .pack-table .apply-btn{white-space:nowrap}
   .pack-table td,.pack-table th{border:1px solid var(--line);padding:10px 12px;text-align:left;font-size:.92rem;vertical-align:middle}
   .pack-table th{background:var(--bg)}
   /* History */
@@ -241,7 +243,7 @@
       <div class="gauge-panel">
         <div class="gauge-num" id="gaugeNum">0/10</div>
         <div class="gauge-bar-wrap"><span class="gauge-fill" id="gaugeBar"></span></div>
-        <div class="gauge-ticks"><span>0</span><span>2</span><span>4</span><span>6</span><span>8</span><span>10 rules</span></div>
+        <div class="gauge-ticks" id="gaugeTicks"><span>0</span><span>2</span><span>4</span><span>6</span><span>8</span><span>10 rules</span></div>
         <span class="overall" id="overall"></span>
       </div>
       <div class="hero-block" id="hero">

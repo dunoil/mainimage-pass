@@ -461,6 +461,18 @@
       if (p < 1) requestAnimationFrame(tick);
     }
     requestAnimationFrame(tick);
+    /* Ticks follow the measured total, so a 9-rule audit ends at "9 rules". */
+    var ticks = $("gaugeTicks");
+    ticks.innerHTML = "";
+    [0, 2, 4, 6, 8, total]
+      .filter(function (v, i, a) {
+        return v <= total && a.indexOf(v) === i;
+      })
+      .forEach(function (v, i, arr) {
+        var sp = document.createElement("span");
+        sp.textContent = i === arr.length - 1 ? v + " rules" : String(v);
+        ticks.appendChild(sp);
+      });
     var overall = $("overall");
     overall.textContent = audit.overall;
     overall.className = "overall " + audit.overall;
@@ -502,6 +514,14 @@
         apply.textContent = applyFor.label;
         apply.onclick = function () {
           applyFor.run();
+        };
+      } else if (first.status === "UNMEASURED") {
+        /* Nothing to apply yet: the next step is fixing the photo, so
+         * the hero offers the photo fixer instead of a dead end. */
+        apply.style.display = "inline-block";
+        apply.textContent = "Open the photo fixer";
+        apply.onclick = function () {
+          window.location.href = "/";
         };
       } else {
         apply.style.display = "none";
