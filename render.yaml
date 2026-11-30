@@ -10,3 +10,10 @@ services:
         value: 3.12.3
       - key: REMBG_MODEL
         value: u2netp
+      # Payment gate (see payment.py): the gate is OFF until
+      # CREEM_API_KEY is set. sync: false means Render asks for the
+      # value in the dashboard; no secret is ever stored in this repo.
+      - key: CREEM_API_KEY
+        sync: false
+      - key: CREEM_WEBHOOK_SECRET
+        sync: false
