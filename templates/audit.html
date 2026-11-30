@@ -14,57 +14,60 @@
    * borders, the gauge bar and accents only. Found by the round 3
    * judge (F12); the judge's suggested #c85a00 measures 4.27:1, so
    * #b85a00 is used instead. */
-  :root{--ink:#14202b;--mut:#5b6b7a;--brand:#ff7a1a;--brand-d:#9c4d00;--brand-deep:#b85a00;--green:#1a9e54;--green-deep:#127a41;--red:#d33;--line:#e4eaf0;--bg:#f7fafc;--card:#fff}
+  :root{--ink:#14202b;--mut:#5b6b7a;--brand:#ff7a1a;--brand-d:#9c4d00;--brand-deep:#b85a00;--green:#1a9e54;--green-deep:#127a41;--red:#d33;--line:#e4eaf0;--bg:#f7fafc;--card:#fff;--shadow-sm:0 1px 2px rgba(20,32,43,.05),0 4px 14px rgba(20,32,43,.05);--shadow-md:0 8px 24px rgba(20,32,43,.09)}
   *{box-sizing:border-box}
   html,body{overflow-x:hidden}
   body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Arial,sans-serif;color:var(--ink);background:#fff;line-height:1.55}
+  ::selection{background:#ffe3cc}
+  @media (prefers-reduced-motion: no-preference){html{scroll-behavior:smooth}}
   img{max-width:100%;display:block}
   .wrap{max-width:1080px;margin:0 auto;padding:0 20px}
-  header{position:sticky;top:0;background:rgba(255,255,255,.96);border-bottom:1px solid var(--line);z-index:10}
+  header{position:sticky;top:0;background:rgba(255,255,255,.92);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border-bottom:1px solid var(--line);z-index:10}
   .bar{display:flex;align-items:center;justify-content:space-between;padding:12px 20px;gap:12px}
-  .logo{font-weight:800;font-size:1.2rem;white-space:nowrap;text-decoration:none;color:var(--ink);padding:7px 0;display:inline-block}
+  .logo{font-weight:800;font-size:1.2rem;white-space:nowrap;text-decoration:none;color:var(--ink);padding:7px 0;display:inline-flex;align-items:center;gap:.25em;min-height:44px;letter-spacing:-.02em}
   .logo span{color:var(--brand-deep)}
   .navlink{color:var(--mut);font-weight:600;text-decoration:none;font-size:1rem;white-space:nowrap;padding:10px 8px;display:inline-block}
   .navlink:hover{color:var(--ink)}
-  .hcta{background:var(--brand-deep);color:#fff;font-weight:700;padding:10px 18px;border-radius:999px;text-decoration:none;font-size:.95rem;white-space:nowrap;transition:background .2s ease,transform .15s ease}
+  .hcta{display:inline-flex;align-items:center;min-height:44px;background:var(--brand-deep);color:#fff;font-weight:700;padding:10px 18px;border-radius:999px;text-decoration:none;font-size:.95rem;white-space:nowrap;box-shadow:0 2px 8px rgba(184,90,0,.28);transition:background .2s ease,transform .15s ease}
   .hcta:active{transform:scale(.98)}
   .hcta:hover{background:var(--brand-d)}
-  .hero{padding:44px 0 10px;text-align:center}
-  .hero h1{font-size:clamp(1.9rem,6vw,2.7rem);line-height:1.14;margin:.1em 0 .35em}
+  .hcta-short{display:none}
+  .hero{padding:44px 0 10px;text-align:center;background:linear-gradient(180deg,#fff8f1 0%,#fff 55%)}
+  .hero h1{font-size:clamp(1.9rem,6vw,2.7rem);line-height:1.14;margin:.1em 0 .35em;font-weight:800;letter-spacing:-.02em}
   .hero h1 em{color:var(--brand-deep);font-style:normal}
   .hero p{color:var(--mut);font-size:1rem;max-width:660px;margin:0 auto 24px}
   .chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:24px auto 0;max-width:760px}
   .chip{border:1px solid var(--line);background:var(--bg);border-radius:999px;padding:6px 13px;font-size:.9rem;font-weight:600;color:var(--ink)}
   .chip b{color:var(--green-deep)}
-  section{padding:48px 0}
-  h2{font-size:clamp(1.5rem,4.6vw,1.9rem);text-align:center;margin:0 0 8px;line-height:1.25}
+  section{padding:52px 0;scroll-margin-top:72px}
+  h2{font-size:clamp(1.5rem,4.6vw,1.9rem);text-align:center;margin:0 0 8px;line-height:1.25;font-weight:800;letter-spacing:-.02em}
   .sub{text-align:center;color:var(--mut);margin:0 auto 30px;max-width:620px}
   /* Tool */
   #tool{background:var(--bg);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
-  .drop{display:block;border:2px dashed #aebfd0;border-radius:18px;background:#fff;padding:24px;text-align:center;cursor:pointer;transition:border-color .2s ease,background .2s ease}
+  .drop{display:block;border:2px dashed #c3d2de;border-radius:16px;background:#fff;padding:24px;text-align:center;cursor:pointer;transition:border-color .2s ease,background .2s ease}
   .drop:hover{border-color:var(--brand)}
   .drop.over{border-color:var(--brand);background:#fff7f0}
   .drop svg{width:44px;height:44px;margin:0 auto 10px;color:var(--brand)}
   .drop strong{font-size:1rem;display:block;margin-bottom:4px}
   .drop .hint{color:var(--mut);font-size:.9rem}
   .drop input{display:none}
-  #preview{display:none;max-width:360px;width:100%;margin:16px auto 0;border:1px solid var(--line);border-radius:12px;animation:fadeUp .25s ease}
+  #preview{display:none;max-width:360px;width:100%;margin:16px auto 0;border:1px solid var(--line);border-radius:16px;animation:fadeUp .25s ease}
   #previewName{text-align:center;color:var(--mut);font-size:.9rem;margin-top:8px}
   .fields{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;margin-top:24px}
   .field{display:flex;flex-direction:column;gap:6px;min-width:0}
   .field.full{grid-column:1/-1}
   .field label{font-weight:700;font-size:1rem}
   .field label small{font-weight:400;color:var(--mut)}
-  .field input,.field textarea{font:inherit;font-size:1rem;padding:12px 14px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink);min-height:48px;width:100%;min-width:0}
+  .field input,.field textarea{font:inherit;font-size:1rem;padding:12px 14px;border:1px solid var(--line);border-radius:16px;background:#fff;color:var(--ink);min-height:48px;width:100%;min-width:0;transition:border-color .15s ease,box-shadow .15s ease}
   .field textarea{min-height:96px;resize:vertical}
   .field input:focus,.field textarea:focus{outline:2px solid var(--brand);outline-offset:1px;border-color:var(--brand)}
   .actions{text-align:center;margin-top:20px}
-  .btn{background:var(--ink);color:#fff;border:none;font-weight:700;padding:12px 24px;border-radius:999px;cursor:pointer;font-size:1rem;min-height:50px;width:100%;max-width:420px;transition:filter .2s ease,opacity .2s ease,transform .15s ease}
+  .btn{background:var(--ink);color:#fff;border:none;font-weight:700;padding:12px 24px;border-radius:999px;cursor:pointer;font-size:1rem;min-height:50px;width:100%;max-width:420px;box-shadow:0 4px 14px rgba(20,32,43,.18);transition:filter .2s ease,opacity .2s ease,transform .15s ease}
   .btn:hover{filter:brightness(1.3)}
   .btn:active,.ghost:active,.apply-btn:active{transform:scale(.98)}
   .btn:disabled{opacity:.45;cursor:default}
   .btn:focus-visible,.ghost:focus-visible,.apply-btn:focus-visible,.hcta:focus-visible,.drop:focus-visible,summary:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
-  .ghost{background:#fff;color:var(--ink);border:1px solid var(--line);font-weight:700;padding:12px 24px;border-radius:999px;cursor:pointer;font-size:1rem;min-height:48px;margin-top:12px;transition:border-color .2s ease,opacity .2s ease,transform .15s ease}
+  .ghost{background:#fff;color:var(--ink);border:1px solid var(--line);font-weight:700;padding:12px 24px;border-radius:999px;cursor:pointer;font-size:1rem;min-height:48px;margin-top:12px;box-shadow:var(--shadow-sm);transition:border-color .2s ease,opacity .2s ease,transform .15s ease}
   .ghost:hover{border-color:var(--brand)}
   #progress{display:none;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.9rem;color:var(--mut);text-align:center;margin-top:16px;overflow-wrap:anywhere}
   /* Run steps: the three phases of one audit, checked off as they finish. */
@@ -82,7 +85,7 @@
   .stamp{font-size:.9rem;color:var(--mut);text-align:center;letter-spacing:.02em;margin-bottom:16px;overflow-wrap:anywhere}
   #results{animation:fadeUp .25s ease}
   @keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
-  .gauge-panel{background:#fff;border:1px solid var(--line);border-radius:18px;padding:24px;text-align:center}
+  .gauge-panel{background:#fff;border:1px solid var(--line);border-radius:16px;padding:24px;text-align:center;box-shadow:var(--shadow-sm)}
   .gauge-num{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:2.4rem;font-weight:800;letter-spacing:-.02em;line-height:1}
   .gauge-bar-wrap{height:10px;border:1px solid var(--line);border-radius:999px;margin:16px auto 8px;max-width:520px;overflow:hidden;background:var(--bg)}
   .gauge-fill{display:block;height:100%;width:0;background:var(--green);transition:width .2s}
@@ -93,7 +96,7 @@
   .overall.PASS{background:var(--green-deep)}
   .overall.FAIL{background:var(--red)}
   /* Hero blocker */
-  .hero-block{margin-top:18px;background:#fff;border:2px solid var(--red);border-radius:18px;padding:24px;animation:heroIn .3s ease}
+  .hero-block{margin-top:18px;background:#fff;border:2px solid var(--red);border-radius:16px;padding:24px;box-shadow:var(--shadow-sm);animation:heroIn .3s ease}
   @keyframes heroIn{from{opacity:0;transform:scale(.98)}to{opacity:1;transform:scale(1)}}
   .hero-block.clear{border-color:var(--green)}
   .hero-kicker{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.9rem;font-weight:700;letter-spacing:.08em;color:var(--red);text-transform:uppercase}
@@ -108,11 +111,11 @@
   .hero-evidence{color:var(--ink);margin:0 0 10px}
   .hero-fix{color:var(--mut);margin:0 0 14px}
   .hero-fix b{color:var(--ink)}
-  .apply-btn{background:var(--brand-deep);color:#fff;border:none;font-weight:700;padding:12px 24px;border-radius:999px;cursor:pointer;font-size:1rem;min-height:48px;transition:filter .2s ease,opacity .2s ease,transform .15s ease}
+  .apply-btn{background:var(--brand-deep);color:#fff;border:none;font-weight:700;padding:12px 24px;border-radius:999px;cursor:pointer;font-size:1rem;min-height:48px;box-shadow:0 4px 14px rgba(184,90,0,.28);transition:filter .2s ease,opacity .2s ease,transform .15s ease}
   .apply-btn:hover{background:var(--brand-d)}
   /* Checklist */
   .checklist{margin-top:18px;display:flex;flex-direction:column;gap:10px}
-  .check-row{display:flex;gap:16px;align-items:flex-start;background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px;animation:fadeUp .25s ease both}
+  .check-row{display:flex;gap:16px;align-items:flex-start;background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px;box-shadow:var(--shadow-sm);animation:fadeUp .25s ease both}
   .check-row.FAIL{border-color:#f3c1c1}
   .check-badge{flex:none;color:#fff;padding:4px 12px;border-radius:999px;font-size:.9rem;font-weight:800;letter-spacing:.04em;margin-top:2px}
   .check-badge.PASS{background:var(--green-deep)}
@@ -126,10 +129,10 @@
   .limits{margin:24px 0 0;color:var(--mut);font-size:.9rem}
   .limits li{margin:4px 0}
   /* Pack */
-  .pack-slot{border:1px solid var(--line);border-radius:14px;padding:14px 18px;margin:10px 0;background:#fff}
+  .pack-slot{border:1px solid var(--line);border-radius:16px;padding:14px 18px;margin:10px 0;background:#fff}
   .pack-slot summary{font-weight:700;cursor:pointer;min-height:44px;display:flex;align-items:center}
   .pack-slot .fields{margin-top:14px}
-  .pack-panel{background:#fff;border:1px solid var(--line);border-radius:18px;padding:24px;margin-top:16px}
+  .pack-panel{background:#fff;border:1px solid var(--line);border-radius:16px;padding:24px;margin-top:16px;box-shadow:var(--shadow-sm)}
   .pack-table{border-collapse:collapse;width:100%;background:#fff}
   .pack-table th{font-family:ui-monospace,Menlo,Consolas,monospace;text-transform:uppercase;letter-spacing:.06em;font-size:.9rem;background:var(--bg)}
   .pack-table td:nth-child(2){font-family:ui-monospace,Menlo,Consolas,monospace;font-weight:700}
@@ -143,7 +146,7 @@
   @media (max-width:640px){
     .pack-table,.pack-table tbody,.pack-table tr,.pack-table td{display:block;width:100%}
     .pack-table tr:first-child{display:none}
-    .pack-table tr{border:1px solid var(--line);border-radius:12px;margin-bottom:10px;padding:6px 12px}
+    .pack-table tr{border:1px solid var(--line);border-radius:16px;margin-bottom:10px;padding:6px 12px}
     .pack-table td{border:none;padding:6px 0}
     .pack-table td[data-label]::before{content:attr(data-label);display:block;font-family:ui-monospace,Menlo,Consolas,monospace;text-transform:uppercase;letter-spacing:.06em;font-size:.8rem;color:var(--mut)}
     .pack-table .apply-btn{width:100%}
@@ -153,8 +156,8 @@
   #pack .actions{position:sticky;bottom:0;background:#fff;border-top:1px solid var(--line);padding:12px 0}
   /* History */
   .history-list{display:flex;flex-direction:column;gap:10px}
-  .history-row{display:flex;gap:14px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px 16px}
-  .history-thumb{width:64px;height:64px;object-fit:cover;border-radius:10px;flex:none;border:1px solid var(--line)}
+  .history-row{display:flex;gap:14px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:16px;padding:12px 16px;box-shadow:var(--shadow-sm)}
+  .history-thumb{width:64px;height:64px;object-fit:cover;border-radius:16px;flex:none;border:1px solid var(--line)}
   .history-body{flex:1;min-width:0}
   .history-name{font-weight:700;overflow-wrap:anywhere}
   .history-meta{color:var(--mut);font-size:.9rem;margin-top:2px}
@@ -177,7 +180,7 @@
   .report-actions .btn{max-width:300px}
   /* Rules grid */
   .rules-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px}
-  .rule-card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px}
+  .rule-card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px;box-shadow:var(--shadow-sm)}
   /* The tick sits inline before the title, not alone on a line
    * above it. Found by the round 3 judge (F16). */
   .rule-card .tick{color:var(--green-deep);font-weight:800;font-size:1rem;line-height:1.4;display:inline;margin-right:6px}
@@ -186,8 +189,9 @@
   .rule-card .rfix{color:var(--ink);font-size:.9rem;margin-top:6px}
   /* Pricing */
   .plans{display:flex;gap:18px;flex-wrap:wrap;justify-content:center}
-  .plan{flex:1;min-width:250px;max-width:330px;border:1px solid var(--line);border-radius:18px;padding:24px;text-align:center;background:#fff}
+  .plan{flex:1;min-width:250px;max-width:330px;border:1px solid var(--line);border-radius:16px;padding:24px;text-align:center;background:#fff;box-shadow:var(--shadow-sm);transition:transform .2s ease,box-shadow .2s ease}
   .plan.hot{border:2px solid var(--brand);position:relative;box-shadow:0 8px 24px rgba(255,122,26,.12)}
+  .plan:hover{transform:translateY(-2px);box-shadow:var(--shadow-md)}
   .plan .price{font-size:2.4rem;font-weight:800;margin:6px 0 0}
   .plan .per{color:var(--mut);font-size:.9rem;margin-bottom:8px}
   .plan ul{list-style:none;padding:0;color:var(--mut);line-height:1.9;margin:10px 0}
@@ -196,35 +200,45 @@
   .launch-note{text-align:center;color:var(--mut);max-width:620px;margin:24px auto 0;font-size:.9rem}
   /* FAQ */
   .faq{max-width:760px;margin:0 auto}
-  details{border:1px solid var(--line);border-radius:12px;padding:14px 18px;margin:10px 0;background:#fff}
+  details{border:1px solid var(--line);border-radius:16px;padding:14px 18px;margin:10px 0;background:#fff;box-shadow:var(--shadow-sm);transition:border-color .15s ease}
   summary{font-weight:700;cursor:pointer;min-height:44px;display:flex;align-items:center}
   details p{color:var(--mut)}
-  footer{padding:28px 0;border-top:1px solid var(--line);color:var(--mut);text-align:center;font-size:.9rem}
+  footer{padding:32px 0 40px;border-top:1px solid var(--line);color:var(--mut);text-align:center;font-size:.9rem}
   footer a{color:var(--mut);display:inline-block;padding:11px 4px}
   @media (max-width:560px){
-    section{padding:36px 0}
-    .hero{padding:32px 0 6px}
+    .wrap{padding:0 16px}
+    section{padding:40px 0}
+    .bar{padding:10px 16px;gap:8px}
+    .logo{font-size:1.05rem}
+    .hero{padding:28px 16px 6px}
+    .hero h1{font-size:1.5rem;line-height:1.18}
+    .hero p{font-size:.95rem;margin-bottom:18px}
+    .hcta{padding:9px 10px;font-size:.82rem}
+    .chips{display:flex;flex-direction:column;align-items:stretch;gap:6px;max-width:360px;margin:18px auto 0}
+    .chip{width:100%;text-align:left;padding:7px 12px;font-size:.85rem;border-radius:16px}
     .fields{grid-template-columns:minmax(0,1fr)}
     .check-row{flex-wrap:wrap}
     .check-row .apply-btn{width:100%}
     .navlink{display:none}
+    .plan{padding:24px 18px}
+    .hero-block{padding:20px 18px}
+    .gauge-panel{padding:20px 18px}
+    .pack-panel{padding:20px 16px}
+  }
+  @media (max-width:359px){
+    .logo{font-size:1rem}
+    .hcta-full{display:none}
+    .hcta-short{display:inline}
   }
   /* At 340px and below the header overflows: the logo, the CTA and
    * the padding are wider than the viewport. Shrink the header there
    * only; at 360px and up the default sizes fit and keep 44px touch
    * targets. Found by the round 1 judge (F22). */
   @media (max-width:340px){
-    .bar{padding:10px 12px;gap:8px}
-    .logo{font-size:1.05rem}
-    .hcta{padding:8px 12px;font-size:.85rem}
     /* The rules grid's 280px minimum track is wider than the 240px
      * content column at 280px, so the cards run 20px past the
      * viewport. One column fits. Found by the round 2 judge (F7). */
     .rules-grid{grid-template-columns:minmax(0,1fr)}
-    /* The shrink above dropped the logo and CTA under the 44px
-     * touch target at 320px. Keep the small sizes, restore the hit
-     * area. Found by the round 2 judge (F8). */
-    .logo,.hcta{min-height:44px;display:inline-flex;align-items:center}
   }
   /* Animations stay off when the user asked for reduced motion.
    * Found by the round 3 judge (F15). */
@@ -253,7 +267,7 @@
 </style>
 </head>
 <body>
-<header><div class="wrap bar"><a class="logo" href="/">MainImage <span>Pass</span></a><a class="navlink" href="/">Photo fixer</a><a class="hcta" href="#tool">Run the audit</a></div></header>
+<header><div class="wrap bar"><a class="logo" href="/">MainImage <span>Pass</span></a><a class="navlink" href="/">Photo fixer</a><a class="hcta" href="#tool"><span class="hcta-full">Run the audit</span><span class="hcta-short">Run audit</span></a></div></header>
 
 <div class="hero wrap">
   <h1>Your listing is suppressed.<br>Find out why in <em>30 seconds.</em></h1>
@@ -262,7 +276,7 @@
     <span class="chip"><b>&#10003;</b> $3 per listing</span>
     <span class="chip"><b>&#10003;</b> $9 for 5 listings</span>
     <span class="chip"><b>&#10003;</b> Rules version stamped on every report</span>
-    <span class="chip"><b>&#10003;</b> Measured on our server, nothing stored there</span>
+    <span class="chip"><b>&#10003;</b> Measured on our server, nothing stored</span>
   </div>
 </div>
 
