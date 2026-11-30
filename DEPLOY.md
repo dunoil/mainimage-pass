@@ -172,6 +172,61 @@ Live Creem products:
   each verified on its dashboard page 30 Nov 08:36 WITA ("Product
   updated", new price shown). Site copy updated in templates/index.html.
 
+## Payment gate (branch payment-gate, 30 Nov 2026, NOT live yet)
+- What it does: free is the check, paid is the deliverables. Photo
+  fixer: a free run shows the verdict and a small preview; the full
+  2000px files and ZIP need a verified Creem payment. Audit: a free
+  run shows the score and first blocker; the full report download or
+  print and the 5-pack runs need a verified Creem payment. DFY plans
+  are never gated (human work by email).
+- Verification (primary, server-side): buy buttons ask our server to
+  create a Creem checkout session (POST /v1/checkouts, success_url
+  back to our site, request_id names the job or audit plan). After
+  payment Creem redirects with checkout_id, order_id, product_id,
+  request_id and a signature (SHA-256 of the params joined with "|",
+  salt=API key, per the Creem checkout docs). We verify the signature
+  locally, then re-verify with GET /v1/checkouts?checkout_id={id} and
+  only accept status "completed" for a product we sell. A verified
+  payment issues our own HMAC-signed download token (24h, download
+  budget Single 1, Bundle 5, Agency 20, Audit single 1, Audit 5-pack
+  5). Webhooks (checkout.completed, HMAC-SHA256 with the webhook
+  secret) are a secondary record only. Docs:
+  https://github.com/armitage-labs/creem/blob/HEAD/packages/docs/features/checkout/checkout-api.mdx
+  https://docs.creem.io/api-reference/endpoint/get-checkout
+  https://github.com/FradSer/creem-skills/blob/HEAD/plugins/creem-api/skills/creem/SKILL.md
+- SAFETY: the gate is OFF unless CREEM_API_KEY is set. With no key
+  the site behaves exactly as before (open mode). The key comes only
+  from the environment, never the repo.
+- Prices the gate charges (paywall copy): Single $5, Bundle $13,
+  Agency $26, DFY 1 $15, DFY 5 $55, Audit $3 single / $9 for 5.
+  BEFORE activating, reprice the Creem products to match (a browser
+  task in the Creem dashboard): the site copy already shows this
+  ladder, the Creem charge must match it.
+- Activation, in order: (1) reprice the five Creem products above;
+  (2) create a production API key in the Creem dashboard (Settings,
+  API Keys); (3) set CREEM_API_KEY in Render (dashboard Environment,
+  or the render.yaml sync:false entry prompts for it); (4) optional
+  but recommended: in the Creem dashboard (Developers, Webhooks) add
+  https://mainimagepass.site/api/webhooks/creem for checkout.completed
+  and set CREEM_WEBHOOK_SECRET in Render; (5) deploy the branch.
+- Live test (owner, one real purchase): buy a single audit for $3
+  on the live site. Run the free audit first (score + first blocker
+  show, report locked), pay $3, get redirected back, the report
+  download unlocks. The $3 goes to his own store (only the Creem fee
+  is lost). Then repeat for a photo fixer Single ($5) to test the ZIP
+  download. If a download ever says the job expired, re-run the free
+  check: the stored payment still unlocks it.
+- Dev test: CREEM_DEV_STUB=1 fakes the whole Creem round trip (fake
+  checkout URL, fake completed checkout). Never set it in production.
+  Run: .venv/bin/python tests/test_payment_gate.py (tests open mode,
+  gate mode with the stub, and the audit token flow).
+- Known limits: the audit gate is a display gate (the audit runs in
+  the browser, so a technical user could read the verdicts from the
+  page; the photo fixer gate is the hard server-side one). Tokens are
+  bearer tokens (sharing one shares the downloads). Download counts
+  live in memory and reset on a server restart; token validity is
+  stateless and survives restarts. Jobs expire after 30 minutes.
+
 Fulfillment steps on a sale:
 - On a Creem sale notification for one of these products, expect the
   buyer's photos to arrive by email at hello@mainimagepass.site,

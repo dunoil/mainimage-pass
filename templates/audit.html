@@ -178,6 +178,11 @@
   }
   .report-actions{text-align:center;margin-top:22px;display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
   .report-actions .btn{max-width:300px}
+  /* Lock panels: shown when the gate is on and the report or pack is unpaid */
+  .lock-note{border:2px solid var(--brand);background:#fff7f0;border-radius:16px;padding:18px 20px;margin-top:16px;text-align:center}
+  .lock-note p{color:var(--mut);margin:6px auto;max-width:560px}
+  .lock-note .already input{border:1px solid var(--line);border-radius:999px;padding:10px 14px;font-size:.92rem;min-width:200px;max-width:100%}
+  .lock-note .already button{border:none;background:var(--ink);color:#fff;font-weight:700;border-radius:999px;padding:11px 18px;cursor:pointer;font-size:.92rem;min-height:44px}
   /* Rules grid */
   .rules-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px}
   .rule-card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px;box-shadow:var(--shadow-sm)}
@@ -357,6 +362,16 @@
         <button class="btn" id="downloadBtn" type="button">Download the report</button>
         <button class="ghost" id="printBtn" type="button">Print the report</button>
       </div>
+      <div class="lock-note" id="reportPaywall" style="display:none">
+        <h3 style="margin:0">The full report is part of the paid audit</h3>
+        <p>Your score and first blocker are above, free. Download or print the one-page report with the full 10-rule checklist and every fix, in order, with a one-time payment.</p>
+        <div class="report-actions" style="margin-top:12px">
+          <button class="btn" id="buyReportSingle" type="button">Buy single report, $3</button>
+          <button class="btn" id="buyReportPack" type="button">Buy 5 reports, $9</button>
+        </div>
+        <p class="already">Already paid? Paste your Creem checkout ID: <input id="paidAuditCheckoutId" placeholder="ch_..." autocomplete="off"> <button id="paidAuditLookup" type="button">Unlock report</button></p>
+        <p id="reportPaywallMsg" style="color:var(--red);font-weight:700;min-height:1.2em"></p>
+      </div>
     </div>
   </div>
 </section>
@@ -366,6 +381,15 @@
     <h2>Audit 5 listings at once</h2>
     <p class="sub">The 5-pack, $9. Fill in up to five listings and press Run the pack. You get one results table. Open any row in the main tool to fix it.</p>
     <div id="packSlots"></div>
+    <div class="lock-note" id="packLock" style="display:none">
+      <h3 style="margin:0">The 5-pack is part of the paid audit</h3>
+      <p>Run five listings in one session and get one results table. Buy the 5-pack for $9, then run it any time. The single audit above stays free to check.</p>
+      <div class="report-actions" style="margin-top:12px">
+        <button class="btn" id="buyPackBtn" type="button">Buy the 5-pack, $9</button>
+      </div>
+      <p class="already">Already paid? Paste your Creem checkout ID: <input id="paidPackCheckoutId" placeholder="ch_..." autocomplete="off"> <button id="paidPackLookup" type="button">Unlock the pack</button></p>
+      <p id="packLockMsg" style="color:var(--red);font-weight:700;min-height:1.2em"></p>
+    </div>
     <div class="actions">
       <button class="btn" id="runPackBtn" type="button">Run the pack</button>
     </div>
@@ -425,7 +449,7 @@
           <li>One-click title fixes</li>
         </ul>
         <!-- Checkout wired to the live Creem product link on 30 Nov 2026. -->
-        <a class="btn" href="https://www.creem.io/product/prod_RXbnkah3KLP0kpIsXqmFL">Buy single audit, $3</a>
+        <a class="btn" data-plan="audit-single" href="https://www.creem.io/product/prod_RXbnkah3KLP0kpIsXqmFL">Buy single audit, $3</a>
       </div>
       <div class="plan hot">
         <span class="hotbadge">BEST VALUE</span>
@@ -439,10 +463,11 @@
           <li>Save $6 vs 5 singles</li>
         </ul>
         <!-- Checkout wired to the live Creem product link on 30 Nov 2026. -->
-        <a class="btn" href="https://www.creem.io/product/prod_6606Plr36yLgdYkkv5ISjP">Buy 5 audits, $9</a>
+        <a class="btn" data-plan="audit-5" href="https://www.creem.io/product/prod_6606Plr36yLgdYkkv5ISjP">Buy 5 audits, $9</a>
       </div>
     </div>
-    <p class="launch-note">Checkout is live. Buy above, then run the audit. You get the same 10 rules, the same report, the same first blocker.</p>
+    {% if gate_on %}<p class="launch-note">Run the audit free to see your score and first blocker. Buy a report to download the full 10-rule report and the fix checklist.</p>
+    {% else %}<p class="launch-note">Checkout is live. Buy above, then run the audit. You get the same 10 rules, the same report, the same first blocker.</p>{% endif %}
   </div>
 </section>
 
@@ -478,6 +503,7 @@
 <script src="/static/audit/measure.js"></script>
 <script src="/static/audit/vendor/tesseract.min.js"></script>
 <script src="/static/audit/ocr.js"></script>
+<script>window.MIP_GATE = {{ 'true' if gate_on else 'false' }};</script>
 <script src="/static/audit/app.js"></script>
 </body>
 </html>

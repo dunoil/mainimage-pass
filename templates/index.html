@@ -68,6 +68,18 @@
   .btn:disabled{opacity:.45;cursor:default}
   .btn:active{transform:scale(.98)}
   .dl{display:none;margin-top:14px;background:var(--green);color:#fff;font-weight:700;padding:14px 30px;border-radius:999px;text-decoration:none;min-height:50px;width:100%;max-width:420px;text-align:center;box-shadow:0 4px 14px rgba(26,158,84,.25)}
+  .preview{display:block;max-width:160px;border:1px solid var(--line);border-radius:12px;margin:10px 0 4px}
+  .paid-note{display:none;text-align:center;color:var(--green);font-weight:700;margin-top:12px}
+  /* Paywall: shown when the gate is on and the download is locked */
+  .paywall{border:2px solid var(--brand);background:#fff7f0;border-radius:16px;padding:20px 22px;margin:16px 0;text-align:center;box-shadow:var(--shadow-sm)}
+  .paywall h3{margin:0 0 6px;font-size:1.1rem}
+  .paywall p{margin:6px auto;color:var(--mut);max-width:560px;font-size:.95rem}
+  .paywall .plans-row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin:14px 0 6px}
+  .paywall .plans-row .buy{margin-top:0}
+  .paywall .already{margin-top:14px;font-size:.9rem}
+  .paywall .already input{border:1px solid var(--line);border-radius:999px;padding:10px 14px;font-size:.92rem;min-width:220px;max-width:100%}
+  .paywall .already button{border:none;background:var(--ink);color:#fff;font-weight:700;border-radius:999px;padding:11px 18px;cursor:pointer;font-size:.92rem;min-height:44px}
+  .paywall .paywall-msg{color:var(--red);font-weight:700;min-height:1.2em}
   .free-note{text-align:center;color:var(--mut);font-size:.9rem;margin-top:12px}
   .result{border:1px solid var(--line);background:#fff;border-radius:16px;padding:14px 18px;margin:12px 0;text-align:left;overflow-wrap:anywhere;box-shadow:var(--shadow-sm)}
   .badge2{color:#fff;padding:2px 10px;border-radius:999px;font-size:.8rem;font-weight:700}
@@ -196,7 +208,8 @@
 <section id="tool">
   <div class="wrap">
     <h2>Run the free preflight</h2>
-    <p class="sub">Up to 10 JPG or PNG photos per listing. You get a ZIP with the fixed images and a full compliance report.</p>
+    {% if gate_on %}<p class="sub">Up to 10 JPG or PNG photos per listing. The check is free: you see the verdict and a small preview for every photo. The full 2000px files and the ZIP are yours after a one-time payment.</p>
+    {% else %}<p class="sub">Up to 10 JPG or PNG photos per listing. You get a ZIP with the fixed images and a full compliance report.</p>{% endif %}
     <label class="drop" id="drop">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4"/><path d="M6 10l6-6 6 6"/><path d="M4 20h16"/></svg>
       <strong>Drag and drop photos here</strong>
@@ -208,8 +221,11 @@
       <button class="btn" id="go" disabled>Process my photos</button>
       <a class="dl" id="dl" href="#">Download ZIP (images + report)</a>
     </div>
-    <p class="free-note">The preflight is free: you see every check result for every photo.</p>
+    {% if gate_on %}<p class="free-note">The preflight is free: you see every check result and a small preview for every photo. The full 2000px files download after a one-time payment.</p>
+    {% else %}<p class="free-note">The preflight is free: you see every check result for every photo.</p>{% endif %}
+    <p class="paid-note" id="paidNote"></p>
     <div id="results"></div>
+    <div id="paywall"></div>
   </div>
 </section>
 
@@ -271,7 +287,8 @@
     <div class="steps">
       <div class="step"><div class="num">1</div><h3>Upload your photos</h3><p>Up to 10 JPG or PNG photos per listing, straight from your phone or computer.</p></div>
       <div class="step"><div class="num">2</div><h3>We fix and check</h3><p>The background is removed, the product is centered on pure white at 2000px, and every technical rule is measured.</p></div>
-      <div class="step"><div class="num">3</div><h3>Download the ZIP</h3><p>Fixed images plus a report that shows, photo by photo, exactly what passed and what to reshoot.</p></div>
+      {% if gate_on %}<div class="step"><div class="num">3</div><h3>Download the ZIP</h3><p>Pay once, then download the fixed images plus a report that shows, photo by photo, exactly what passed and what to reshoot.</p></div>
+      {% else %}<div class="step"><div class="num">3</div><h3>Download the ZIP</h3><p>Fixed images plus a report that shows, photo by photo, exactly what passed and what to reshoot.</p></div>{% endif %}
     </div>
   </div>
 </section>
@@ -297,27 +314,27 @@
     <p class="sub">Every day a main image stays suppressed is a day of zero sales on that listing. No subscription, pay once per pack.</p>
     <div class="plans">
       <div class="plan">
-        <h3>Single</h3><div class="price">$9.50</div>
-        <div class="per">$9.50 per listing</div>
+        <h3>Single</h3><div class="price">$5</div>
+        <div class="per">$5 per listing</div>
         <ul><li>1 listing</li><li>10 photos processed</li><li>Preflight PASS/FAIL report</li><li>ZIP delivery</li></ul>
         <!-- Checkout wired to the live Creem product link on 21 Nov 2026. Keep data-plan. -->
-        <a class="buy" href="https://www.creem.io/payment/prod_37mpZte9khnqN9OLYn7ju1" data-plan="single">Fix 1 listing, $9.50</a>
+        <a class="buy" href="https://www.creem.io/payment/prod_37mpZte9khnqN9OLYn7ju1" data-plan="single">Fix 1 listing, $5</a>
       </div>
       <div class="plan hot">
         <div class="hotbadge">MOST POPULAR, SAVE 48%</div>
-        <h3>Bundle</h3><div class="price">$24.50</div>
-        <div class="per">$4.90 per listing</div>
+        <h3>Bundle</h3><div class="price">$13</div>
+        <div class="per">$2.60 per listing</div>
         <ul><li>5 listings</li><li>50 photos processed</li><li>Preflight PASS/FAIL report</li><li>ZIP delivery</li></ul>
         <!-- Checkout wired to the live Creem product link on 21 Nov 2026. Keep data-plan. -->
-        <a class="buy" href="https://www.creem.io/payment/prod_sKH9YnE7lpAYvPTJlanGj" data-plan="bundle">Fix 5 listings, $24.50</a>
+        <a class="buy" href="https://www.creem.io/payment/prod_sKH9YnE7lpAYvPTJlanGj" data-plan="bundle">Fix 5 listings, $13</a>
       </div>
       <div class="plan">
         <div class="hotbadge" style="background:var(--ink)">SAVE 74%</div>
-        <h3>Agency</h3><div class="price">$49.50</div>
-        <div class="per">$2.48 per listing</div>
+        <h3>Agency</h3><div class="price">$26</div>
+        <div class="per">$1.30 per listing</div>
         <ul><li>20 listings</li><li>200 photos processed</li><li>Preflight PASS/FAIL report</li><li>ZIP delivery</li></ul>
         <!-- Checkout wired to the live Creem product link on 21 Nov 2026. Keep data-plan. -->
-        <a class="buy" href="https://www.creem.io/payment/prod_5dsstiwVVB2CAyShEkQYAV" data-plan="agency">Fix 20 listings, $49.50</a>
+        <a class="buy" href="https://www.creem.io/payment/prod_5dsstiwVVB2CAyShEkQYAV" data-plan="agency">Fix 20 listings, $26</a>
       </div>
     </div>
     <p class="free-note">Questions? Email <a href="mailto:hello@mainimagepass.site">hello@mainimagepass.site</a>, a human replies.</p>
@@ -330,17 +347,17 @@
     <p class="sub">Send us the raw photos and we handle the rest. A human checks every output by hand before it goes back to you: a compliant main image plus the full PASS/FAIL preflight report, delivered by email as a ZIP within 24 hours of receiving your photos.</p>
     <div class="plans">
       <div class="plan">
-        <h3>Done-For-You: 1 Listing</h3><div class="price">$24.50</div>
+        <h3>Done-For-You: 1 Listing</h3><div class="price">$15</div>
         <div class="per">done for you, per listing</div>
         <ul><li>1 listing</li><li>Raw photos in, finished images out</li><li>Every output checked by hand</li><li>Preflight PASS/FAIL report</li><li>ZIP delivered by email within 24 hours</li></ul>
-        <a class="buy" href="https://www.creem.io/payment/prod_4X0VGq2B2VONjU27C5Apwc" data-plan="dfy-single">Done for me: 1 listing, $24.50</a>
+        <a class="buy" href="https://www.creem.io/payment/prod_4X0VGq2B2VONjU27C5Apwc" data-plan="dfy-single">Done for me: 1 listing, $15</a>
       </div>
       <div class="plan hot">
         <div class="hotbadge">DONE FOR YOU, BEST VALUE</div>
-        <h3>Done-For-You: 5 Listings</h3><div class="price">$99.50</div>
-        <div class="per">$19.90 per listing, done for you</div>
+        <h3>Done-For-You: 5 Listings</h3><div class="price">$55</div>
+        <div class="per">$11.00 per listing, done for you</div>
         <ul><li>5 listings</li><li>Raw photos in, finished images out</li><li>Every output checked by hand</li><li>Preflight PASS/FAIL report</li><li>ZIP delivered by email within 24 hours</li></ul>
-        <a class="buy" href="https://www.creem.io/payment/prod_3kRtSFmx6XZYttejho0Ks9" data-plan="dfy-bundle">Done for me: 5 listings, $99.50</a>
+        <a class="buy" href="https://www.creem.io/payment/prod_3kRtSFmx6XZYttejho0Ks9" data-plan="dfy-bundle">Done for me: 5 listings, $55</a>
       </div>
     </div>
     <p class="flow-note">How it works: pay with one of the buttons above, then email your photos to hello@mainimagepass.site from the same email you used to pay, with your product name in the subject. We process them, check every output by hand, and reply with the ZIP within 24 hours of receiving your photos.</p>
@@ -371,6 +388,7 @@
 <a href="/privacy">Privacy Policy</a> &middot; <a href="/terms">Terms of Service</a></div></footer>
 
 <script>
+const GATE_ON = {{ 'true' if gate_on else 'false' }};
 const drop = document.getElementById('drop'), input = document.getElementById('files'),
       go = document.getElementById('go'), dl = document.getElementById('dl'),
       list = document.getElementById('filelist'), results = document.getElementById('results');
@@ -392,26 +410,161 @@ input.addEventListener('change', () => setFiles(input.files));
 ['dragover','dragenter'].forEach(e => drop.addEventListener(e, ev => { ev.preventDefault(); drop.classList.add('over'); }));
 ['dragleave','drop'].forEach(e => drop.addEventListener(e, ev => { ev.preventDefault(); drop.classList.remove('over'); }));
 drop.addEventListener('drop', ev => setFiles(ev.dataTransfer.files));
+/* ------------------------------------------------------- payment gate */
+/* Free: the check (verdict + small preview). Paid: the full 2000px
+ * files and ZIP. The download token is issued server-side after a
+ * verified Creem payment and kept in this browser only. */
+const paywallBox = document.getElementById('paywall');
+const paidNote = document.getElementById('paidNote');
+const TOKEN_KEY = 'mip-photo-token';
+const PLAN_LABEL = {single: 'Single', bundle: 'Bundle', agency: 'Agency'};
+let photoToken = null;
+function loadToken(){ try { photoToken = localStorage.getItem(TOKEN_KEY); } catch (e) { photoToken = null; } }
+function saveToken(t){ photoToken = t; try { localStorage.setItem(TOKEN_KEY, t); } catch (e) {} }
+function clearToken(){ photoToken = null; try { localStorage.removeItem(TOKEN_KEY); } catch (e) {} }
+function showPaidNote(msg){ paidNote.textContent = msg; paidNote.style.display = 'block'; }
+function hidePaywall(){ paywallBox.innerHTML = ''; }
+function paywallMsg(msg){ const el = document.getElementById('paywallMsg'); if (el) el.textContent = msg || ''; }
+async function checkPhotoToken(){
+  if (!GATE_ON || !photoToken) return;
+  try {
+    const res = await fetch('/api/check-token?token=' + encodeURIComponent(photoToken));
+    const data = await res.json();
+    if (!data.valid || data.kind !== 'photo') { clearToken(); return; }
+    showPaidNote('Paid access active: ' + (PLAN_LABEL[data.plan] || data.plan) + ', ' + data.downloads_left + ' download' + (data.downloads_left === 1 ? '' : 's') + ' left.');
+  } catch (e) { /* offline: keep the token, the download checks it */ }
+}
+async function startCheckout(productId, requestId, fallbackHref){
+  try {
+    const res = await fetch('/api/checkout', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({product_id: productId, request_id: requestId, return_to: '/'})});
+    const data = await res.json();
+    if (!res.ok || !data.checkout_url) throw new Error(data.error || 'Could not start checkout');
+    window.location.href = data.checkout_url;
+  } catch (err) {
+    if (fallbackHref) window.location.href = fallbackHref;
+    else paywallMsg('Checkout could not start: ' + err.message);
+  }
+}
+function showPaywall(jobId){
+  if (!GATE_ON) return;
+  paywallBox.innerHTML = `
+    <div class="paywall">
+      <h3>Your fixed photos are ready</h3>
+      <p>The free check is done. Download the full 2000px JPEG files and the ZIP report with a one-time payment. The download works for 24 hours after payment.</p>
+      <div class="plans-row">
+        <a class="buy" href="#" data-checkout="prod_37mpZte9khnqN9OLYn7ju1">Single, $5</a>
+        <a class="buy" href="#" data-checkout="prod_sKH9YnE7lpAYvPTJlanGj">Bundle, $13</a>
+        <a class="buy" href="#" data-checkout="prod_5dsstiwVVB2CAyShEkQYAV">Agency, $26</a>
+      </div>
+      <p class="already">Already paid? Paste your Creem checkout ID: <input id="paidCheckoutId" placeholder="ch_..." autocomplete="off"> <button id="paidLookup" type="button">Unlock download</button></p>
+      <p class="paywall-msg" id="paywallMsg"></p>
+    </div>`;
+  paywallBox.querySelectorAll('[data-checkout]').forEach(a => a.addEventListener('click', ev => {
+    ev.preventDefault();
+    startCheckout(a.getAttribute('data-checkout'), 'photo:' + jobId, null);
+  }));
+  document.getElementById('paidLookup').addEventListener('click', async () => {
+    const cid = document.getElementById('paidCheckoutId').value.trim();
+    if (!cid) { paywallMsg('Paste the checkout ID from your Creem receipt.'); return; }
+    paywallMsg('Checking your payment...');
+    try {
+      const res = await fetch('/api/verify', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({checkout_id: cid})});
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Payment not verified');
+      if (data.kind !== 'photo') throw new Error('That payment is for the audit, not the photo fixer.');
+      saveToken(data.token);
+      hidePaywall();
+      enableDownload(jobId);
+      showPaidNote('Payment confirmed. Your download is unlocked.');
+      checkPhotoToken();
+    } catch (err) { paywallMsg(err.message); }
+  });
+}
+function enableDownload(jobId){
+  if (!jobId || !photoToken) return;
+  dl.href = '/download/' + jobId + '?token=' + encodeURIComponent(photoToken);
+  dl.style.display = 'inline-block';
+}
+async function verifyReturn(){
+  if (!GATE_ON) return;
+  const q = new URLSearchParams(window.location.search);
+  const checkoutId = q.get('checkout_id');
+  if (!checkoutId) return;
+  try {
+    const res = await fetch('/api/verify?' + window.location.search.slice(1));
+    const data = await res.json();
+    history.replaceState(null, '', window.location.pathname);
+    if (!res.ok) {
+      paidNote.style.color = 'var(--red)';
+      showPaidNote('Payment could not be verified: ' + (data.error || 'unknown error') + ' If you paid, run a free check and paste your checkout ID there.');
+      return;
+    }
+    if (data.kind !== 'photo') return;
+    saveToken(data.token);
+    const reqId = q.get('request_id') || '';
+    if (reqId.indexOf('photo:') === 0) enableDownload(reqId.slice(6));
+    paidNote.style.color = 'var(--green)';
+    showPaidNote('Payment confirmed. Your download is unlocked for 24 hours.');
+  } catch (e) { /* network error: the stored token still works */ }
+}
 go.addEventListener('click', async () => {
-  go.disabled = true; go.textContent = 'Processing...'; results.innerHTML = ''; dl.style.display = 'none';
+  go.disabled = true; go.textContent = 'Processing...'; results.innerHTML = ''; dl.style.display = 'none'; hidePaywall();
   const fd = new FormData();
   chosen.forEach(f => fd.append('photos', f));
+  if (photoToken) fd.append('token', photoToken);
   try {
     const res = await fetch('/api/process', { method: 'POST', body: fd });
     const data = await res.json();
     if (!res.ok) throw new Error(data.error || 'Processing failed');
+    window.MIP_JOB = data.job_id;
     results.innerHTML = data.results.map(r => `
       <div class="result">
         <strong>${esc(r.source_name)}</strong> &rarr; ${esc(r.output_name)}
         <span class="badge2 b-${r.overall}">${r.overall}</span>
+        ${r.preview ? `<img class="preview" src="${r.preview}" alt="Small preview of the fixed photo">` : ''}
         ${r.checks.map(c => `<div class="chk"><span class="s-${c.status}">${c.status}</span>: ${esc(c.name)}, ${esc(c.detail)}</div>`).join('')}
       </div>`).join('');
-    dl.href = data.download_url; dl.style.display = 'inline-block';
+    if (data.download_url) {
+      dl.href = data.download_url + (photoToken ? '?token=' + encodeURIComponent(photoToken) : '');
+      dl.style.display = 'inline-block';
+    } else if (GATE_ON) {
+      showPaywall(data.job_id);
+    }
   } catch (err) {
     results.innerHTML = `<div class="result"><span class="s-FAIL">Error:</span> ${esc(err.message)}</div>`;
   }
   go.disabled = false; go.textContent = 'Process my photos';
 });
+dl.addEventListener('click', async (ev) => {
+  ev.preventDefault();
+  const res = await fetch(dl.href);
+  if (!res.ok) {
+    let msg = 'Download failed.';
+    try { msg = (await res.json()).error || msg; } catch (e) {}
+    results.innerHTML = `<div class="result"><span class="s-FAIL">Download:</span> ${esc(msg)}</div>` + results.innerHTML;
+    if (res.status === 404 && GATE_ON && window.MIP_JOB) showPaywall(window.MIP_JOB);
+    return;
+  }
+  const blob = await res.blob();
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'mainimage-pass-' + (window.MIP_JOB || 'download') + '.zip';
+  document.body.appendChild(a); a.click(); a.remove();
+});
+if (GATE_ON) {
+  /* Pricing buy buttons go through our checkout session (which sets
+   * the success URL back here). Done-For-You buttons are not touched:
+   * human work by email is never gated. */
+  document.querySelectorAll('a.buy[data-plan="single"], a.buy[data-plan="bundle"], a.buy[data-plan="agency"]').forEach(a => {
+    a.addEventListener('click', ev => {
+      ev.preventDefault();
+      const m = a.href.match(/prod_[A-Za-z0-9]+/);
+      if (m) startCheckout(m[0], 'photo', a.href);
+    });
+  });
+}
+loadToken();
+verifyReturn().finally(checkPhotoToken);
 </script>
 </body>
 </html>

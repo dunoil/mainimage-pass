@@ -35,6 +35,126 @@
     return r.id;
   });
 
+  /* ------------------------------------------------------- payment gate */
+  /* Free: the score and the first blocker on screen. Paid: the full
+   * report download/print and the 5-pack runs. The token is issued
+   * server-side after a verified Creem payment and kept in this
+   * browser only. Honest limit: the audit itself runs in this
+   * browser, so the gate hides the full checklist from the screen
+   * and locks the report and the pack; the photo fixer gate is the
+   * hard server-side one (files never leave the server unpaid). */
+  var GATE_ON = window.MIP_GATE === true;
+  var AUDIT_TOKEN_KEY = "mip-audit-token";
+  var AUDIT_PRODUCTS = {
+    "audit-single": "prod_RXbnkah3KLP0kpIsXqmFL",
+    "audit-5": "prod_6606Plr36yLgdYkkv5ISjP",
+  };
+  var auditToken = null;
+  var auditAccess = null; // {kind, plan, downloads_left} or null
+  function loadAuditToken() {
+    try { auditToken = localStorage.getItem(AUDIT_TOKEN_KEY); }
+    catch (e) { auditToken = null; }
+  }
+  function saveAuditToken(t) {
+    auditToken = t;
+    try { localStorage.setItem(AUDIT_TOKEN_KEY, t); } catch (e) {}
+  }
+  function clearAuditToken() {
+    auditToken = null; auditAccess = null;
+    try { localStorage.removeItem(AUDIT_TOKEN_KEY); } catch (e) {}
+  }
+  function hasReportAccess() {
+    return !!auditAccess && auditAccess.kind === "audit";
+  }
+  function hasPackAccess() {
+    return !!auditAccess && auditAccess.kind === "audit" &&
+      auditAccess.plan === "audit-5";
+  }
+  function updateGateUI() {
+    if (!GATE_ON) return;
+    var paid = hasReportAccess();
+    var actions = $("reportActions");
+    var paywall = $("reportPaywall");
+    if (actions) actions.style.display = paid || !state.audit ? "" : "none";
+    if (paywall) paywall.style.display = paid || !state.audit ? "none" : "block";
+    var lock = $("packLock");
+    var packActions = document.querySelector("#pack .actions");
+    if (lock) lock.style.display = hasPackAccess() ? "none" : "block";
+    if (packActions) packActions.style.display = hasPackAccess() ? "" : "none";
+  }
+  function refreshAuditAccess() {
+    if (!GATE_ON || !auditToken) {
+      auditAccess = null;
+      updateGateUI();
+      return Promise.resolve();
+    }
+    return fetch("/api/check-token?token=" + encodeURIComponent(auditToken))
+      .then(function (res) { return res.json(); })
+      .then(function (data) {
+        if (!data.valid || data.kind !== "audit") { clearAuditToken(); return; }
+        auditAccess = data;
+      })
+      .catch(function () { /* offline: keep the token, actions re-check */ })
+      .then(updateGateUI);
+  }
+  function startAuditCheckout(productId, requestId, fallbackHref) {
+    fetch("/api/checkout", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({product_id: productId, request_id: requestId, return_to: "/audit"})})
+      .then(function (res) { return res.json(); })
+      .then(function (data) {
+        if (!data.checkout_url) throw new Error(data.error || "Could not start checkout");
+        window.location.href = data.checkout_url;
+      })
+      .catch(function (err) {
+        if (fallbackHref) { window.location.href = fallbackHref; return; }
+        setProgress("Checkout could not start: " + err.message);
+      });
+  }
+  function unlockWithCheckoutId(checkoutId, msgEl) {
+    if (!checkoutId) {
+      if (msgEl) msgEl.textContent = "Paste the checkout ID from your Creem receipt.";
+      return Promise.resolve(false);
+    }
+    if (msgEl) msgEl.textContent = "Checking your payment...";
+    return fetch("/api/verify", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({checkout_id: checkoutId})})
+      .then(function (res) {
+        return res.json().then(function (data) { return {ok: res.ok, data: data}; });
+      })
+      .then(function (r) {
+        if (!r.ok) throw new Error(r.data.error || "Payment not verified");
+        if (r.data.kind !== "audit") throw new Error("That payment is for the photo fixer, not the audit.");
+        saveAuditToken(r.data.token);
+        auditAccess = {kind: r.data.kind, plan: r.data.plan, downloads_left: r.data.downloads};
+        updateGateUI();
+        setProgress("Payment confirmed. " + (r.data.plan === "audit-5" ? "The 5-pack is unlocked." : "Your report download is unlocked."));
+        return true;
+      })
+      .catch(function (err) {
+        if (msgEl) msgEl.textContent = err.message;
+        return false;
+      });
+  }
+  function verifyAuditReturn() {
+    if (!GATE_ON) return Promise.resolve();
+    var q = new URLSearchParams(window.location.search);
+    if (!q.get("checkout_id")) return Promise.resolve();
+    return fetch("/api/verify?" + window.location.search.slice(1))
+      .then(function (res) {
+        return res.json().then(function (data) { return {ok: res.ok, data: data}; });
+      })
+      .then(function (r) {
+        history.replaceState(null, "", window.location.pathname);
+        if (!r.ok) {
+          setProgress("Payment could not be verified: " + (r.data.error || "unknown error") + " If you paid, paste your checkout ID below the report.");
+          return;
+        }
+        if (r.data.kind !== "audit") return;
+        saveAuditToken(r.data.token);
+        auditAccess = {kind: r.data.kind, plan: r.data.plan, downloads_left: r.data.downloads};
+        setProgress("Payment confirmed. " + (r.data.plan === "audit-5" ? "The 5-pack is unlocked." : "Your report download is unlocked."));
+      })
+      .catch(function () { /* network error: the stored token still works */ });
+  }
+
   function ruleMeta(id) {
     for (var i = 0; i < AuditRules.rules.length; i++) {
       if (AuditRules.rules[i].id === id) return AuditRules.rules[i];
@@ -828,10 +948,14 @@
       $("heroApply").style.display = "none";
     }
 
-    /* Checklist, in revenue order. */
+    /* Checklist, in revenue order. Free shows the score and the
+     * first blocker only; the full checklist is the paid report. */
     var list = $("checklist");
     list.innerHTML = "";
     verdicts.forEach(function (v, i) {
+      if (GATE_ON && !hasReportAccess()) {
+        if (!first || v.ruleId !== first.ruleId) return;
+      }
       var meta = ruleMeta(v.ruleId);
       var row = document.createElement("div");
       row.className = "check-row " + v.status;
@@ -876,6 +1000,22 @@
       }
       list.appendChild(row);
     });
+    if (GATE_ON && !hasReportAccess()) {
+      var lock = document.createElement("div");
+      lock.className = "check-row";
+      var lockBody = document.createElement("div");
+      lockBody.className = "check-body";
+      var lockName = document.createElement("div");
+      lockName.className = "check-name";
+      lockName.textContent = "Full checklist locked";
+      var lockEv = document.createElement("div");
+      lockEv.className = "check-evidence";
+      lockEv.textContent = "The full 10-rule checklist with every fix, in revenue order, is part of the paid report. Buy a single report for $3 or the 5-pack for $9.";
+      lockBody.appendChild(lockName);
+      lockBody.appendChild(lockEv);
+      lock.appendChild(lockBody);
+      list.appendChild(lock);
+    }
 
     /* Honest limits. */
     var limits = $("limits");
@@ -886,6 +1026,7 @@
       limits.appendChild(li);
     });
 
+    updateGateUI();
     box.scrollIntoView({ behavior: "smooth", block: "start" });
   }
 
@@ -1060,6 +1201,11 @@
 
   function downloadReport() {
     if (!state.audit) return;
+    if (GATE_ON && !hasReportAccess()) {
+      updateGateUI();
+      setProgress("The full report is part of the paid audit. Buy a single report for $3 or the 5-pack for $9.");
+      return;
+    }
     var blob = new Blob([reportHtml()], { type: "text/html" });
     var a = document.createElement("a");
     a.href = URL.createObjectURL(blob);
@@ -1197,6 +1343,11 @@
   }
 
   function runPack() {
+    if (GATE_ON && !hasPackAccess()) {
+      updateGateUI();
+      setProgress("The 5-pack needs the $9 pack payment. Buy it below, then run the pack.");
+      return;
+    }
     var slots = collectPackSlots();
     if (!slots.length) {
       setProgress("Add a photo to at least one listing first.");
@@ -1720,8 +1871,46 @@
     }
     $("downloadBtn").addEventListener("click", downloadReport);
     $("printBtn").addEventListener("click", function () {
+      if (GATE_ON && !hasReportAccess()) {
+        updateGateUI();
+        setProgress("Printing the full report is part of the paid audit. Buy a single report for $3 or the 5-pack for $9.");
+        return;
+      }
       window.print();
     });
+    if (GATE_ON) {
+      /* Pricing buy buttons go through our checkout session (which
+       * sets the success URL back here). */
+      document.querySelectorAll('a.btn[data-plan="audit-single"], a.btn[data-plan="audit-5"]').forEach(function (a) {
+        a.addEventListener("click", function (ev) {
+          ev.preventDefault();
+          var m = a.href.match(/prod_[A-Za-z0-9]+/);
+          if (m) startAuditCheckout(m[0], a.getAttribute("data-plan"), a.href);
+        });
+      });
+      var buySingle = $("buyReportSingle");
+      if (buySingle) buySingle.addEventListener("click", function () {
+        startAuditCheckout(AUDIT_PRODUCTS["audit-single"], "audit-single", null);
+      });
+      var buyPack = $("buyReportPack");
+      if (buyPack) buyPack.addEventListener("click", function () {
+        startAuditCheckout(AUDIT_PRODUCTS["audit-5"], "audit-5", null);
+      });
+      var buyPackBtn = $("buyPackBtn");
+      if (buyPackBtn) buyPackBtn.addEventListener("click", function () {
+        startAuditCheckout(AUDIT_PRODUCTS["audit-5"], "audit-5", null);
+      });
+      var lookup = $("paidAuditLookup");
+      if (lookup) lookup.addEventListener("click", function () {
+        unlockWithCheckoutId($("paidAuditCheckoutId").value.trim(), $("reportPaywallMsg"));
+      });
+      var packLookup = $("paidPackLookup");
+      if (packLookup) packLookup.addEventListener("click", function () {
+        unlockWithCheckoutId($("paidPackCheckoutId").value.trim(), $("packLockMsg"));
+      });
+      loadAuditToken();
+      verifyAuditReturn().then(refreshAuditAccess);
+    }
     $("stampLine").textContent =
       "Rules version " +
       AuditRules.version +
