@@ -153,15 +153,24 @@ Products go live only after business details + KYC + Creem review; then copy the
 ## Done-For-You fulfillment (added 21 Nov 2026)
 
 Live Creem products:
-- MainImage Pass Done-For-You: 1 Listing, $49, prod_4X0VGq2B2VONjU27C5Apwc,
+- MainImage Pass Done-For-You: 1 Listing, $24.50, prod_4X0VGq2B2VONjU27C5Apwc,
   https://www.creem.io/payment/prod_4X0VGq2B2VONjU27C5Apwc
-- MainImage Pass Done-For-You: 5 Listings, $199, prod_3kRtSFmx6XZYttejho0Ks9,
+- MainImage Pass Done-For-You: 5 Listings, $99.50, prod_3kRtSFmx6XZYttejho0Ks9,
   https://www.creem.io/payment/prod_3kRtSFmx6XZYttejho0Ks9
 - Suppression Rescue Audit: Single Listing, $3, prod_RXbnkah3KLP0kpIsXqmFL,
   https://www.creem.io/product/prod_RXbnkah3KLP0kpIsXqmFL
 - Suppression Rescue Audit: 5 Listings, $9, prod_6606Plr36yLgdYkkv5ISjP,
   https://www.creem.io/product/prod_6606Plr36yLgdYkkv5ISjP
   (created live 30 Nov 2026, checkout wired into templates/audit.html)
+
+## Price cut 30 Nov 2026: all prices halved 50% (audit unchanged)
+- Owner decision 30 Nov 2026: every price cut 50% except the Suppression
+  Rescue Audit ($3/$9 unchanged). Single $9.50, Bundle $24.50, Agency
+  $49.50, Done-For-You 1 Listing $24.50, Done-For-You 5 Listings $99.50.
+  Per-listing math updated on the site ($9.50/$4.90/$2.48/$19.90).
+  Creem prices edited in place on the same five products (IDs unchanged),
+  each verified on its dashboard page 30 Nov 08:36 WITA ("Product
+  updated", new price shown). Site copy updated in templates/index.html.
 
 Fulfillment steps on a sale:
 - On a Creem sale notification for one of these products, expect the
