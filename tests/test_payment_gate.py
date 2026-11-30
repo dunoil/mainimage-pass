@@ -140,7 +140,9 @@ def open_mode():
     with Server({}):
         status, _, home = req("GET", "/")
         check("home 200", status == 200, str(status))
-        check("gate flag false", b"MIP_GATE = false" in home, "")
+        check("gate flag false on home", b"GATE_ON = false" in home, "")
+        status, _, audit_html = req("GET", "/audit")
+        check("gate flag false on audit", b"MIP_GATE = false" in audit_html, "")
         check("new prices on page", b"$5" in home and b"$13" in home
               and b"$26" in home, "")
         for path in ("/audit", "/privacy", "/terms"):
@@ -165,7 +167,9 @@ def gate_mode():
     with Server({"CREEM_API_KEY": "testkey123", "CREEM_DEV_STUB": "1"}):
         status, _, home = req("GET", "/")
         check("home 200", status == 200, str(status))
-        check("gate flag true", b"MIP_GATE = true" in home, "")
+        check("gate flag true on home", b"GATE_ON = true" in home, "")
+        status, _, audit_html = req("GET", "/audit")
+        check("gate flag true on audit", b"MIP_GATE = true" in audit_html, "")
         status, data = post_photo()
         check("free process 200", status == 200, str(status) + " " + str(data)[:200])
         check("gate hides download_url",
