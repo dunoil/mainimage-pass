@@ -578,6 +578,31 @@ def process_image(raw_bytes, filename):
             "detail": f"Product isolated via {method}; bounding box covers "
                       f"{coverage:.0f}% of the original frame.",
         })
+        # Guard against a silent removal failure (found 6 Dec 2026 on the
+        # serum bottle: with onnxruntime missing, the lean u2netp path and
+        # rembg both fell through to floodfill, which removed nothing on a
+        # busy bathroom scene, bbox 100% of frame, 97.8% of pixels opaque,
+        # yet every later check still passed because the composited canvas
+        # has white corners and the fill is forced to 85% by scaling).
+        # Flood fill only works on near-uniform backgrounds, so if it
+        # removed almost nothing, the cutout is not a cutout: fail loudly
+        # instead of stamping PASS on the whole bathroom scene.
+        if method == "floodfill-fallback" and coverage >= 90:
+            alpha_hist = cut.getchannel("A").histogram()
+            opaque_frac = sum(alpha_hist[11:]) / (work_w * work_h)
+            if opaque_frac >= 0.90:
+                checks.append({
+                    "name": "Background removal isolated the product",
+                    "status": "FAIL",
+                    "detail": f"Background removal via {method} removed "
+                              f"almost nothing ({opaque_frac * 100:.0f}% of "
+                              "pixels still opaque, subject box covers "
+                              f"{coverage:.0f}% of the frame). The background "
+                              "is too busy for the fallback path, so this "
+                              "image was NOT cut out. Re-shoot on a plain "
+                              "background or retry with the model remover "
+                              "available.",
+                })
 
     # -- scale product so its longest side = 85% of the 2000px frame
     target = int(CANVAS_SIZE * FRAME_FILL)
