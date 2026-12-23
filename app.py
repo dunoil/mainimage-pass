@@ -161,14 +161,10 @@ def _fix_for(check):
 
 
 def recommended_plan(photo_count):
-    """One run processes one listing of up to 10 photos, so the honest
-    preselected plan is Single at $5. Bundle and Agency stay visible
-    as secondary choices for sellers with more listings coming."""
-    if photo_count <= 10:
-        return {"plan": "single", "product_id": "prod_37mpZte9khnqN9OLYn7ju1",
-                "label": "Single, 1 listing", "price_usd": 5}
-    return {"plan": "bundle", "product_id": "prod_sKH9YnE7lpAYvPTJlanGj",
-            "label": "Bundle, 5 listings", "price_usd": 13}
+    """Freemium model: 5 free fixes per day, then Pro at $4.99 per
+    month. The only paid plan ever recommended is Pro."""
+    return {"plan": "pro", "product_id": payment.pro_product_id(),
+            "label": "Pro, $4.99 per month", "price_usd": 4.99}
 
 
 def _verdict_summary(results):

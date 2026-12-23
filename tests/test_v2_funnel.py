@@ -73,9 +73,9 @@ def main():
           and summary.get("pass_count", 0) >= 1
           and "fail_count" in summary and "warn_count" in summary,
           str(summary))
-    check("summary recommended plan is single $5",
-          (summary.get("recommended_plan") or {}).get("plan") == "single"
-          and (summary.get("recommended_plan") or {}).get("price_usd") == 5,
+    check("summary recommended plan is Pro $4.99",
+          (summary.get("recommended_plan") or {}).get("plan") == "pro"
+          and (summary.get("recommended_plan") or {}).get("price_usd") == 4.99,
           str(summary))
     if summary.get("first_blocker"):
         check("first blocker has exact fix",
@@ -120,12 +120,12 @@ def main():
           res.status_code == 402, str(res.status_code))
 
     # Plan selection logic.
-    check("plan for 1 photo is single",
-          appmod.recommended_plan(1)["plan"] == "single", "")
-    check("plan for 10 photos is single, one listing",
-          appmod.recommended_plan(10)["plan"] == "single", "")
-    check("plan above 10 photos is bundle",
-          appmod.recommended_plan(11)["plan"] == "bundle", "")
+    check("plan for 1 photo is pro",
+          appmod.recommended_plan(1)["plan"] == "pro", "")
+    check("plan for 10 photos is pro",
+          appmod.recommended_plan(10)["plan"] == "pro", "")
+    check("plan above 10 photos is pro",
+          appmod.recommended_plan(11)["plan"] == "pro", "")
 
     # Checkout start counter via stub checkout.
     res = client.post("/api/checkout", json={
