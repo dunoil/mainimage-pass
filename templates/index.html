@@ -3,8 +3,32 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>MainImage Pass: Amazon Main Image Compliance, Fixed Today</title>
-<meta name="description" content="Upload raw product photos, get Amazon compliant main images on pure white at 2000px plus a preflight PASS/FAIL report for every photo.">
+<title>Amazon Main Image Checker: 5 Free Fixes a Day | MainImage Pass</title>
+<meta name="description" content="Free Amazon main image checker and fixer. Pure white RGB(255,255,255) at 2000px, 85% frame fill, measured PASS/FAIL report. 5 free fixes daily, Pro $4.99/month.">
+<link rel="canonical" href="https://mainimagepass.site/">
+<link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
+<meta property="og:type" content="website">
+<meta property="og:title" content="MainImage Pass: 5 free main image fixes every day">
+<meta property="og:description" content="Pure white. 2000px. PASS or FAIL measured on your photo.">
+<meta property="og:url" content="https://mainimagepass.site/">
+<meta property="og:image" content="https://mainimagepass.site/static/og-image.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="MainImage Pass: 5 free main image fixes every day">
+<meta name="twitter:description" content="Pure white. 2000px. PASS or FAIL measured on your photo.">
+<meta name="twitter:image" content="https://mainimagepass.site/static/og-image.png">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"WebApplication","name":"MainImage Pass","url":"https://mainimagepass.site/","applicationCategory":"BusinessApplication","operatingSystem":"Web","description":"Amazon main image checker and fixer. Pure white at 2000px with a measured PASS/FAIL preflight report for every photo.","offers":[{"@type":"Offer","name":"Free","price":"0","priceCurrency":"USD","description":"5 main image fixes per day, full 2000px download, no account."},{"@type":"Offer","name":"Pro","price":"4.99","priceCurrency":"USD","description":"500 fixes per month, no daily cap, Suppression Rescue Audit included. Billed monthly, cancel anytime."}]}
+</script>
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[
+{"@type":"Question","name":"What background does Amazon require for the main image?","acceptedAnswer":{"@type":"Answer","text":"Pure white: RGB 255, 255, 255. Off-white, cream, shadows, or studio gradients can get the image rejected or the listing suppressed in search. MainImage Pass composites onto exact pure white and samples the edges to prove it."}},
+{"@type":"Question","name":"How large must the image be?","acceptedAnswer":{"@type":"Answer","text":"Amazon requires at least 500px on the longest side, and 2000px or more enables the zoom feature buyers expect. We deliver every image at 2000px on the longest side, on a square 2000 x 2000 canvas."}},
+{"@type":"Question","name":"Which file format should the main image be?","acceptedAnswer":{"@type":"Answer","text":"JPEG (.jpg) is Amazon's preferred format for main images. Every file we deliver is a JPEG, whatever you uploaded."}},
+{"@type":"Question","name":"How much of the frame should the product fill?","acceptedAnswer":{"@type":"Answer","text":"Amazon's guideline is that the product should fill 85% or more of the frame. We scale and center your product to an 85% frame fill and report the measured value."}},
+{"@type":"Question","name":"What else can get a main image rejected?","acceptedAnswer":{"@type":"Answer","text":"Text, logos, watermarks, props, lifestyle scenes, borders, and additional products in the main image are all against the rules. Our preflight covers the technical rules automatically; the report reminds you to confirm these content rules yourself."}},
+{"@type":"Question","name":"My photo is small or blurry. Can you still fix it?","acceptedAnswer":{"@type":"Answer","text":"We will process it and upscale to 2000px, but the report flags sources under 500px as FAIL and under 2000px as WARN: upscaling cannot invent detail. For best results, reshoot at 2000px or larger."}}
+]}
+</script>
 <style>
   :root{--ink:#14202b;--mut:#5b6b7a;--brand:#ff7a1a;--brand-d:#e05f00;--brand-deep:#b85a00;--green:#1a9e54;--red:#d33;--line:#e4eaf0;--bg:#f7fafc;--card:#fff;--shadow-sm:0 1px 2px rgba(20,32,43,.05),0 4px 14px rgba(20,32,43,.05);--shadow-md:0 8px 24px rgba(20,32,43,.09)}
   *{box-sizing:border-box}
@@ -68,7 +92,22 @@
   .btn:disabled{opacity:.45;cursor:default}
   .btn:active{transform:scale(.98)}
   .dl{display:none;margin-top:14px;background:var(--green);color:#fff;font-weight:700;padding:14px 30px;border-radius:999px;text-decoration:none;min-height:50px;width:100%;max-width:420px;text-align:center;box-shadow:0 4px 14px rgba(26,158,84,.25)}
-  .preview{display:block;max-width:160px;border:1px solid var(--line);border-radius:12px;margin:10px 0 4px}
+  .preview{display:block;width:100%;border:1px solid var(--line);border-radius:12px}
+  .verdict{border:2px solid var(--ink);background:#fff;border-radius:16px;padding:18px 20px;margin:16px 0;text-align:left;box-shadow:var(--shadow-sm)}
+  .verdict h3{margin:0 0 8px;font-size:1.25rem}
+  .verdict .counts{font-weight:700;margin:0 0 8px}
+  .verdict .blocker{margin:6px 0;color:var(--mut)}
+  .verdict .blocker strong{color:var(--ink)}
+  .ba{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:12px 0}
+  .ba figure{margin:0}
+  .ba figcaption{font-size:.85rem;font-weight:700;color:var(--mut);margin:0 0 6px;text-align:center}
+  .ba img{width:100%;aspect-ratio:1/1;object-fit:contain;border:1px solid var(--line);border-radius:12px;background:#fff}
+  .preview-note{color:var(--mut);font-size:.9rem;text-align:center;margin:8px 0 0}
+  .paywall .primary-buy{display:block;max-width:440px;margin:16px auto 10px;padding:17px 28px;font-size:1.12rem}
+  .paywall .other-plans{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin:8px 0}
+  .paywall .other-plans .buy{background:#fff;color:var(--ink);border:1px solid var(--line);box-shadow:none;font-size:.92rem;padding:11px 18px}
+  .trust-line{color:var(--mut);font-size:.92rem;max-width:600px;margin:12px auto 0}
+  @media (max-width:560px){.ba{grid-template-columns:1fr}}
   .paid-note{display:none;text-align:center;color:var(--green);font-weight:700;margin-top:12px}
   /* Paywall: shown when the gate is on and the download is locked */
   .paywall{border:2px solid var(--brand);background:#fff7f0;border-radius:16px;padding:20px 22px;margin:16px 0;text-align:center;box-shadow:var(--shadow-sm)}
@@ -174,41 +213,195 @@
     .hcta-full{display:none}
     .hcta-short{display:inline}
   }
+
+  /* V2 visual system: inspection frame, measurement marks, pass stamp */
+  .logo{display:inline-flex;align-items:center;gap:10px;text-decoration:none;color:var(--ink);min-height:44px}
+  .logo>span{color:var(--ink)} .logo>span>span{color:var(--brand-deep)}
+  .logo img{width:38px;height:38px;border-radius:10px}
+  .hero-grid{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:44px;align-items:center;text-align:left;padding:18px 0 34px}
+  .hero-copy{min-width:0} .hero-copy .chips{max-width:100%}
+  .hero-copy h1{margin-top:0}
+  .hero-copy p{margin:0 0 22px}
+  .hero-copy .chips{justify-content:flex-start;margin:20px 0 4px}
+  .audit-link{display:inline-block;margin-top:14px;color:var(--brand-deep);font-weight:700;min-height:44px;padding:10px 2px}
+  .compare{position:relative;border:1px solid var(--line);border-radius:20px;overflow:hidden;background:#fff;box-shadow:var(--shadow-md);aspect-ratio:4/3;min-width:0}
+  .compare img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+  .compare img.after{object-fit:contain;background:#fff}
+  .compare .after{clip-path:inset(0 0 0 var(--split,55%))}
+  .compare .divider{position:absolute;top:0;bottom:0;left:var(--split,55%);width:3px;background:#fff;box-shadow:0 0 0 1px rgba(20,32,43,.25);transform:translateX(-50%)}
+  .compare .handle{position:absolute;top:50%;left:var(--split,55%);transform:translate(-50%,-50%);width:46px;height:46px;border-radius:50%;background:var(--ink);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;box-shadow:var(--shadow-md);pointer-events:none}
+  .compare .tag{position:absolute;top:14px;font-size:.76rem;font-weight:800;padding:5px 12px;border-radius:999px;color:#fff}
+  .compare .tag.before{left:14px;background:var(--red)}
+  .compare .tag.after-tag{right:14px;background:#137a3f}
+  .compare input[type=range]{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:ew-resize;margin:0}
+  .compare-cap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;color:var(--mut);font-size:.9rem;margin-top:12px}
+  .compare-cap b{color:var(--ink)}
+  .measure{font-variant-numeric:tabular-nums}
+  .quota-pill{display:inline-flex;align-items:center;gap:8px;background:#eaf7ef;color:#0d5c2e;border:1px solid #bfe6cd;border-radius:999px;padding:8px 14px;font-weight:700;font-size:.92rem;margin-bottom:16px}
+  footer .logo{justify-content:center;margin-bottom:8px}
+  @media (max-width:860px){
+    .hero-grid{grid-template-columns:1fr;gap:26px;text-align:center;padding-top:6px}
+    .hero-copy p{margin-left:auto;margin-right:auto}
+    .hero-copy .chips{justify-content:center;flex-wrap:wrap;overflow:visible}
+  }
+
+  /* V3: inspection bench. Dark hero, measurement grid, pass stamp. */
+  :root{--ink-deep:#0e1822;--ink-soft:#162635;--paper:#fdfbf7;--amber:#ffb25e}
+  body{background:var(--paper)}
+  header{background:rgba(14,24,34,.94);border-bottom:1px solid rgba(255,255,255,.09)}
+  header .logo{color:#fff} header .logo>span{color:#fff}
+  header .logo>span>span{color:var(--amber)}
+  header .navlink{color:#c7d3de!important}
+  header .navlink:hover{color:#fff!important}
+  .hero{background:
+    radial-gradient(720px 420px at 88% -10%,rgba(255,122,26,.22),transparent 62%),
+    linear-gradient(rgba(255,255,255,.045) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(255,255,255,.045) 1px,transparent 1px),
+    linear-gradient(180deg,var(--ink-deep),var(--ink-soft));
+    background-size:auto,44px 44px,44px 44px,auto;
+    color:#fff;padding:34px 0 46px}
+  .hero-grid{padding:14px 20px 8px;gap:52px}
+  .hero-copy h1{font-size:clamp(2.35rem,5.2vw,3.65rem);line-height:1.05;letter-spacing:-.032em;color:#fff;text-wrap:balance}
+  .hero-copy h1 .free-word{color:var(--amber)}
+  .hero-copy p{color:#c7d3de;font-size:1.08rem;max-width:520px}
+  .hero .quota-pill{background:rgba(26,158,84,.16);color:#8fe6b4;border-color:rgba(143,230,180,.4);box-shadow:0 0 0 4px rgba(26,158,84,.08)}
+  .hero .quota-pill::before{content:"";width:8px;height:8px;border-radius:50%;background:#2fd673;flex:none}
+  .hero .cta{background:var(--brand);color:#231203;box-shadow:0 10px 28px rgba(255,122,26,.38)}
+  .hero .cta:hover{background:#ff8b3d;transform:translateY(-2px)}
+  .hero .chip{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.16);color:#e8eff5}
+  .hero .chip b{color:#2fd673}
+  .hero .audit-link{color:var(--amber)}
+  .compare-wrap{position:relative;padding-bottom:8px}
+  .compare{border:none;border-radius:22px;box-shadow:0 30px 70px rgba(0,0,0,.5),0 0 0 1px rgba(255,255,255,.14);aspect-ratio:1/1}
+  .compare .handle{width:52px;height:52px;background:var(--brand);color:#231203;font-size:1.15rem;box-shadow:0 8px 22px rgba(0,0,0,.4)}
+  .compare .divider{width:3px;background:var(--brand);box-shadow:0 0 12px rgba(255,122,26,.65)}
+  .compare .scan{position:absolute;top:0;bottom:0;width:56px;left:var(--split,55%);transform:translateX(-50%);background:linear-gradient(90deg,transparent,rgba(255,178,94,.28),transparent);pointer-events:none}
+  @media (prefers-reduced-motion: no-preference){
+    .compare .scan{animation:scanPulse 3.2s ease-in-out infinite}
+    @keyframes scanPulse{0%,100%{opacity:.25}50%{opacity:1}}
+  }
+  .report-card{position:absolute;left:-18px;bottom:92px;background:#fff;color:var(--ink);border-radius:16px;padding:14px 18px 12px;box-shadow:0 22px 48px rgba(0,0,0,.42);min-width:248px;z-index:3}
+  .report-card .rc-head{display:flex;align-items:center;gap:9px;font-weight:800;font-size:.98rem;margin-bottom:7px}
+  .report-card .rc-head .stamp{background:#137a3f;color:#fff;font-size:.72rem;font-weight:800;padding:3px 10px;border-radius:999px;letter-spacing:.05em}
+  .report-card ul{list-style:none;margin:0;padding:0;font-size:.87rem;color:var(--mut);line-height:1.65}
+  .report-card ul b{color:var(--green)}
+  .report-card .measure{color:var(--ink);font-weight:700}
+  .compare-cap{color:#9fb2c2;margin-top:18px}
+  .compare-cap b{color:#fff}
+  .stats{background:var(--ink-deep);border-top:1px solid rgba(255,255,255,.09);padding:0}
+  .stats-row{display:grid;grid-template-columns:repeat(4,1fr);gap:0}
+  .stat{padding:22px 18px;text-align:center;border-left:1px solid rgba(255,255,255,.08)}
+  .stat:first-child{border-left:none}
+  .stat .n{display:block;font-size:1.55rem;font-weight:800;color:#fff;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+  .stat .n em{color:var(--amber);font-style:normal}
+  .stat .l{display:block;color:#9fb2c2;font-size:.85rem;margin-top:2px}
+  section{padding:64px 0}
+  h2{font-size:clamp(1.65rem,4.6vw,2.15rem);letter-spacing:-.028em;text-wrap:balance}
+  #tool{background:linear-gradient(180deg,#fff3e8,var(--paper));border-top:none}
+  .drop{border:2px dashed #e0a266;background:#fff;border-radius:22px;padding:44px 20px 38px;box-shadow:var(--shadow-sm)}
+  .drop:hover,.drop.over{border-color:var(--brand);background:#fff8f1;transform:translateY(-1px)}
+  .drop svg{width:52px;height:52px}
+  .btn{background:var(--ink-deep);box-shadow:0 10px 26px rgba(14,24,34,.28)}
+  .btn:hover:not(:disabled){filter:brightness(1.35);transform:translateY(-1px)}
+  .verdict{border:none;border-top:5px solid var(--green);border-radius:18px;box-shadow:var(--shadow-md);padding:22px 24px}
+  .ex{border-radius:20px;padding:18px;transition:transform .2s ease,box-shadow .2s ease}
+  .ex:hover{transform:translateY(-3px);box-shadow:var(--shadow-md)}
+  .shot{border-radius:14px}
+  .check{border-radius:18px;padding:20px}
+  .check .tick{width:34px;height:34px;flex:none;border-radius:11px;background:#eaf7ef;display:flex;align-items:center;justify-content:center;font-size:1rem}
+  .num{background:var(--ink-deep);box-shadow:0 8px 20px rgba(14,24,34,.3)}
+  .plan{border-radius:22px;padding:34px 28px}
+  .plan.hot{background:var(--ink-deep);color:#fff;border:none;box-shadow:0 28px 60px rgba(14,24,34,.35);transform:scale(1.035)}
+  .plan.hot:hover{transform:scale(1.035) translateY(-3px)}
+  .plan.hot .per,.plan.hot ul{color:#c7d3de}
+  .plan.hot .price{color:#fff}
+  .plan.hot .buy{background:var(--brand);color:#231203;box-shadow:0 10px 26px rgba(255,122,26,.4)}
+  .plan.hot .buy:hover{background:#ff8b3d}
+  .hotbadge{background:var(--brand);color:#231203}
+  .audit-sample{border-radius:20px;border-top:5px solid var(--red);box-shadow:var(--shadow-md)}
+  details{border-radius:18px}
+  footer{background:var(--ink-deep);color:#9fb2c2;border-top:none;padding:44px 0 48px}
+  footer .logo{color:#fff} footer .logo>span{color:#fff} footer .logo>span>span{color:var(--amber)}
+  footer a{color:#c7d3de}
+  .cta,.buy,.hcta{transition:background .2s ease,transform .15s ease,box-shadow .2s ease}
+  .buy:hover,.hcta:hover{transform:translateY(-2px)}
+  @media (max-width:860px){
+    .hero{padding:22px 0 38px}
+    .hero-copy h1{font-size:clamp(2rem,9vw,2.6rem)}
+    .compare-wrap{max-width:520px;margin:0 auto;width:100%}
+    .report-card{left:10px;bottom:64px;min-width:0;padding:11px 14px 9px}
+    .hero .chips{flex-wrap:wrap;overflow:visible;-webkit-mask-image:none;mask-image:none;justify-content:center}
+    .hero-grid{padding-left:16px;padding-right:16px}
+    .report-card ul{font-size:.8rem}
+    .stats-row{grid-template-columns:repeat(2,1fr)}
+    .stat{padding:16px 10px}
+    .stat:nth-child(3){border-left:none}
+    .stat .n{font-size:1.3rem}
+    .plan.hot{transform:none}
+    .plan.hot:hover{transform:translateY(-3px)}
+  }
+  @media (max-width:560px){
+    .hero{padding:18px 0 34px}
+    .hero-copy p{font-size:1rem}
+    .compare-cap{justify-content:center;text-align:center}
+    section{padding:48px 0}
+  }
 </style>
 <script defer src="https://www.ship-or-die.com/hackathon/verify.js" data-site="8f79410c55174a011b632261b77fbf5cc03532ea"></script>
 </head>
 <body>
-<header><div class="wrap bar"><div class="logo">MainImage <span>Pass</span></div><a class="navlink" href="/audit" style="color:var(--mut);font-weight:600;text-decoration:none;white-space:nowrap">Suppression Audit</a><a class="hcta" href="#tool"><span class="hcta-full">Check my photos free</span><span class="hcta-short">Free check</span></a></div></header>
+<header><div class="wrap bar"><a class="logo" href="/" aria-label="MainImage Pass home"><img src="/static/logo-mark.svg" alt="" width="38" height="38"><span>MainImage <span>Pass</span></span></a><a class="navlink" href="/audit" style="color:var(--mut);font-weight:600;text-decoration:none;white-space:nowrap">Suppression Audit</a><a class="hcta" href="#tool"><span class="hcta-full">Fix 5 photos free</span><span class="hcta-short">Free check</span></a></div></header>
 
-<div class="hero wrap">
-  <h1>Suppressed listing?<br>Get your main image<br><em>compliant today.</em></h1>
-  <p>Upload raw product photos. We strip the background, place your product on pure white at 2000px<span class="mob-hide">, and check every Amazon main image rule, with a PASS/FAIL preflight report for each photo</span>.</p>
-  <a class="cta" href="#tool">Check my photos free &darr;</a>
-  <div class="chips">
-    <span class="chip"><b>&#10003;</b> Pure white RGB(255,255,255)</span>
-    <span class="chip"><b>&#10003;</b> 2000 x 2000 JPEG</span>
-    <span class="chip"><b>&#10003;</b> Per photo PASS/FAIL report</span>
-    <span class="chip"><b>&#10003;</b> No subscription, pay once</span>
-  </div>
-
-  <div class="audit-hero">
-    <h3>Suppression Rescue Audit <span class="badge2 b-FAIL">SAMPLE 6/10 FAIL</span></h3>
-    <p><strong>First blocker:</strong> a 50% OFF badge on the main image. Remove it and the same listing re-scored 8/10.</p>
-    <div style="text-align:center"><a class="cta" href="/audit">Run the audit, $3</a></div>
-    <p class="audit-hero-price">$3 per listing, or $9 for 5<span class="mob-hide"> listings ($1.80 each). One payment, no subscription.</span><span class="mob-only">. No subscription.</span></p>
-  </div>
-
-  <div class="pair">
-    <div class="shot"><img src="/static/examples/mug-before.jpg" alt="Raw seller photo of a blue mug on a beige background"><span class="badge bad">SUPPRESSED</span></div>
-    <div class="shot"><img src="/static/examples/mug-after.jpg" alt="The same mug processed onto a pure white background"><span class="badge good">PASS</span></div>
-    <div class="cap"><b>Before:</b> beige background, wrong size. &nbsp;<b>After:</b> pure white, 2000px, JPEG. A real output from this tool.</div>
+<div class="hero">
+  <div class="wrap hero-grid">
+    <div class="hero-copy">
+      <span class="quota-pill" id="heroQuota">5 free fixes today, no account</span>
+      <h1><span class="free-word">5 free</span> main image fixes. Every day.</h1>
+      <p>Suppressed listing? Upload raw product photos. We strip the background, place your product on pure white at 2000px, and measure every Amazon main image rule. Your first 5 fixes each day download free at full size.</p>
+      <a class="cta" href="#tool">Fix my photos free</a>
+      <div class="chips">
+        <span class="chip"><b>&#10003;</b> Pure white <span class="measure">RGB(255,255,255)</span></span>
+        <span class="chip"><b>&#10003;</b> <span class="measure">2000 x 2000</span> JPEG</span>
+        <span class="chip"><b>&#10003;</b> Product fill <span class="measure">85%</span></span>
+        <span class="chip"><b>&#10003;</b> Pro $4.99 per month</span>
+      </div>
+      <a class="audit-link" href="/audit">Listing suppressed for another reason? Run the audit, included in Pro</a>
+    </div>
+    <div class="compare-wrap">
+      <div class="compare" id="compare" style="--split:55%">
+        <img src="/static/examples/mug-before.jpg" alt="Raw seller photo of a blue mug on a beige background">
+        <img class="after" src="/static/examples/mug-after.jpg" alt="The same mug processed onto a pure white background">
+        <span class="tag before">SUPPRESSED</span>
+        <span class="tag after-tag">PASS</span>
+        <span class="scan" aria-hidden="true"></span>
+        <span class="divider" aria-hidden="true"></span>
+        <span class="handle" aria-hidden="true">&#8596;</span>
+        <input type="range" id="compareRange" min="0" max="100" value="55" aria-label="Drag to compare before and after">
+      </div>
+      <div class="report-card" aria-label="Sample preflight report for the mug photo">
+        <div class="rc-head"><span class="stamp">PASS</span> Preflight report</div>
+        <ul>
+          <li><b>&#10003;</b> Background <span class="measure">RGB(255,255,255)</span></li>
+          <li><b>&#10003;</b> Frame fill <span class="measure">85%</span>, centered</li>
+          <li><b>&#10003;</b> Output <span class="measure">2000 x 2000</span> JPEG</li>
+        </ul>
+      </div>
+      <div class="compare-cap"><span><b>Before:</b> beige background, wrong size.</span><span><b>After:</b> pure white, 2000px, JPEG. Drag to compare.</span></div>
+    </div>
   </div>
 </div>
-
+<div class="stats" aria-label="Measured output facts">
+  <div class="wrap stats-row">
+    <div class="stat"><span class="n">255<em>,</em>255<em>,</em>255</span><span class="l">pure white, sampled at the edges</span></div>
+    <div class="stat"><span class="n">85<em>%</em></span><span class="l">frame fill, measured and reported</span></div>
+    <div class="stat"><span class="n">2000<em>px</em></span><span class="l">square JPEG, zoom ready</span></div>
+    <div class="stat"><span class="n">5 <em>free</em></span><span class="l">fixes every day, no account</span></div>
+  </div>
+</div>
 <section id="tool">
   <div class="wrap">
     <h2>Run the free preflight</h2>
-    {% if gate_on %}<p class="sub">Up to 10 JPG or PNG photos per listing. The check is free: you see the verdict and a small preview for every photo. The full 2000px files and the ZIP are yours after a one-time payment.</p>
+    {% if gate_on %}<p class="sub">Up to 10 JPG or PNG photos per listing. 5 free fixes per day, counted per photo, full 2000px download included. After that, Pro at $4.99 per month unlocks more, audit included. The preview is always free.</p>
     {% else %}<p class="sub">Up to 10 JPG or PNG photos per listing. You get a ZIP with the fixed images and a full compliance report.</p>{% endif %}
     <label class="drop" id="drop">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4"/><path d="M6 10l6-6 6 6"/><path d="M4 20h16"/></svg>
@@ -221,8 +414,9 @@
       <button class="btn" id="go" disabled>Process my photos</button>
       <a class="dl" id="dl" href="#">Download ZIP (images + report)</a>
     </div>
-    {% if gate_on %}<p class="free-note">The preflight is free: you see every check result and a small preview for every photo. The full 2000px files download after a one-time payment.</p>
+    {% if gate_on %}<p class="free-note" id="quotaNote">5 free fixes per day, counted per photo. Resets at midnight UTC.</p><p class="free-note">Judge the cutout edges in the large preview first. Free fixes download at full 2000px with no watermark.</p>
     {% else %}<p class="free-note">The preflight is free: you see every check result for every photo.</p>{% endif %}
+    <p class="free-note">Your photos are processed in memory only. The job expires after 30 minutes and photos are not saved to disk. <a href="#examples">See sample outputs</a> before you upload.</p>
     <p class="paid-note" id="paidNote"></p>
     <div id="results"></div>
     <div id="paywall"></div>
@@ -242,7 +436,7 @@
     <div class="actions" style="margin-top:22px">
       <a class="cta" href="/audit">Run the Suppression Audit</a>
     </div>
-    <p class="free-note">$3 per listing, or $9 for 5 listings ($1.80 each). One payment, no subscription.</p>
+    <p class="free-note">Included in Pro at $4.99 per month. Run it free to see your score and first blocker. New to this? Read the <a href="/guides/amazon-listing-suppressed-main-image">suppressed listing guide</a> for the fix order.</p>
   </div>
 </section>
 
@@ -287,7 +481,7 @@
     <div class="steps">
       <div class="step"><div class="num">1</div><h3>Upload your photos</h3><p>Up to 10 JPG or PNG photos per listing, straight from your phone or computer.</p></div>
       <div class="step"><div class="num">2</div><h3>We fix and check</h3><p>The background is removed, the product is centered on pure white at 2000px, and every technical rule is measured.</p></div>
-      {% if gate_on %}<div class="step"><div class="num">3</div><h3>Download the ZIP</h3><p>Pay once, then download the fixed images plus a report that shows, photo by photo, exactly what passed and what to reshoot.</p></div>
+      {% if gate_on %}<div class="step"><div class="num">3</div><h3>Download the ZIP</h3><p>Your first 5 fixes each day download free at full size. Pro removes the daily cap. Every ZIP carries the report that shows, photo by photo, exactly what passed and what to reshoot.</p></div>
       {% else %}<div class="step"><div class="num">3</div><h3>Download the ZIP</h3><p>Fixed images plus a report that shows, photo by photo, exactly what passed and what to reshoot.</p></div>{% endif %}
     </div>
   </div>
@@ -310,57 +504,25 @@
 
 <section id="pricing">
   <div class="wrap">
-    <h2>One payment. Back live today.</h2>
-    <p class="sub">Every day a main image stays suppressed is a day of zero sales on that listing. No subscription, pay once per pack.</p>
+    <h2>5 free fixes a day. Pro when you need more.</h2>
+    <p class="sub">Every day a main image stays suppressed is a day of zero sales on that listing. Start free today, no account and no card.</p>
     <div class="plans">
       <div class="plan">
-        <h3>Single</h3><div class="price">$5</div>
-        <div class="per">$5 per listing</div>
-        <ul><li>1 listing</li><li>10 photos processed</li><li>Preflight PASS/FAIL report</li><li>ZIP delivery</li></ul>
-        <!-- Checkout wired to the live Creem product link on 21 Nov 2026. Keep data-plan. -->
-        <a class="buy" href="https://www.creem.io/payment/prod_37mpZte9khnqN9OLYn7ju1" data-plan="single">Fix 1 listing, $5</a>
+        <h3>Free</h3><div class="price">$0</div>
+        <div class="per">5 free fixes per day</div>
+        <ul><li>5 photos fixed free every day</li><li>Full 2000px download, no watermark</li><li>Large before and after preview</li><li>Preflight PASS/FAIL report</li><li>Resets at midnight UTC</li></ul>
+        <a class="buy" href="#tool">Fix 5 photos free</a>
       </div>
       <div class="plan hot">
-        <div class="hotbadge">MOST POPULAR, SAVE 48%</div>
-        <h3>Bundle</h3><div class="price">$13</div>
-        <div class="per">$2.60 per listing</div>
-        <ul><li>5 listings</li><li>50 photos processed</li><li>Preflight PASS/FAIL report</li><li>ZIP delivery</li></ul>
-        <!-- Checkout wired to the live Creem product link on 21 Nov 2026. Keep data-plan. -->
-        <a class="buy" href="https://www.creem.io/payment/prod_sKH9YnE7lpAYvPTJlanGj" data-plan="bundle">Fix 5 listings, $13</a>
-      </div>
-      <div class="plan">
-        <div class="hotbadge" style="background:var(--ink)">SAVE 74%</div>
-        <h3>Agency</h3><div class="price">$26</div>
-        <div class="per">$1.30 per listing</div>
-        <ul><li>20 listings</li><li>200 photos processed</li><li>Preflight PASS/FAIL report</li><li>ZIP delivery</li></ul>
-        <!-- Checkout wired to the live Creem product link on 21 Nov 2026. Keep data-plan. -->
-        <a class="buy" href="https://www.creem.io/payment/prod_5dsstiwVVB2CAyShEkQYAV" data-plan="agency">Fix 20 listings, $26</a>
+        <div class="hotbadge">FOR ACTIVE SELLERS</div>
+        <h3>Pro</h3><div class="price">$4.99</div>
+        <div class="per">per month, cancel on Creem</div>
+        <ul><li>500 fixes per month, fair use cap</li><li>No daily cap, batch 10 photos per run</li><li>Full 2000px download, no watermark</li><li>Preflight PASS/FAIL report</li><li>Suppression Rescue Audit included</li></ul>
+        {% if pro_configured %}<a class="buy" href="#" data-pro-checkout="{{ pro_product_id }}">Go Pro, $4.99 per month</a>
+        {% else %}<span class="buy" aria-disabled="true" style="opacity:.55;cursor:default">Pro checkout opens after setup</span><p class="free-note">Free fixes work today. Pro billing is being set up.</p>{% endif %}
       </div>
     </div>
     <p class="free-note">Questions? Email <a href="mailto:hello@mainimagepass.site">hello@mainimagepass.site</a>, a human replies.</p>
-  </div>
-</section>
-
-<section id="done-for-you">
-  <div class="wrap">
-    <h2>Prefer we just do it for you?</h2>
-    <p class="sub">Send us the raw photos and we handle the rest. A human checks every output by hand before it goes back to you: a compliant main image plus the full PASS/FAIL preflight report, delivered by email as a ZIP within 24 hours of receiving your photos.</p>
-    <div class="plans">
-      <div class="plan">
-        <h3>Done-For-You: 1 Listing</h3><div class="price">$15</div>
-        <div class="per">done for you, per listing</div>
-        <ul><li>1 listing</li><li>Raw photos in, finished images out</li><li>Every output checked by hand</li><li>Preflight PASS/FAIL report</li><li>ZIP delivered by email within 24 hours</li></ul>
-        <a class="buy" href="https://www.creem.io/payment/prod_4X0VGq2B2VONjU27C5Apwc" data-plan="dfy-single">Done for me: 1 listing, $15</a>
-      </div>
-      <div class="plan hot">
-        <div class="hotbadge">DONE FOR YOU, BEST VALUE</div>
-        <h3>Done-For-You: 5 Listings</h3><div class="price">$55</div>
-        <div class="per">$11.00 per listing, done for you</div>
-        <ul><li>5 listings</li><li>Raw photos in, finished images out</li><li>Every output checked by hand</li><li>Preflight PASS/FAIL report</li><li>ZIP delivered by email within 24 hours</li></ul>
-        <a class="buy" href="https://www.creem.io/payment/prod_3kRtSFmx6XZYttejho0Ks9" data-plan="dfy-bundle">Done for me: 5 listings, $55</a>
-      </div>
-    </div>
-    <p class="flow-note">How it works: pay with one of the buttons above, then email your photos to hello@mainimagepass.site from the same email you used to pay, with your product name in the subject. We process them, check every output by hand, and reply with the ZIP within 24 hours of receiving your photos.</p>
   </div>
 </section>
 
@@ -384,11 +546,13 @@
   </div>
 </section>
 
-<footer><div class="wrap">MainImage Pass, built for Amazon sellers. Not affiliated with Amazon, Inc.<br>
-<a href="/privacy">Privacy Policy</a> &middot; <a href="/terms">Terms of Service</a></div></footer>
+<footer><div class="wrap"><a class="logo" href="/" aria-label="MainImage Pass home"><img src="/static/logo-mark.svg" alt="" width="34" height="34"><span>MainImage <span>Pass</span></span></a><br>Built for Amazon sellers. Not affiliated with Amazon, Inc.<br>
+<a href="/audit">Suppression Audit</a> &middot; <a href="/guides/amazon-listing-suppressed-main-image">Suppressed listing guide</a> &middot; <a href="/privacy">Privacy Policy</a> &middot; <a href="/terms">Terms of Service</a></div></footer>
 
 <script>
 const GATE_ON = {{ 'true' if gate_on else 'false' }};
+const PRO_CONFIGURED = {{ 'true' if pro_configured else 'false' }};
+const PRO_PRODUCT_ID = {{ pro_product_id|tojson }};
 const drop = document.getElementById('drop'), input = document.getElementById('files'),
       go = document.getElementById('go'), dl = document.getElementById('dl'),
       list = document.getElementById('filelist'), results = document.getElementById('results');
@@ -411,13 +575,29 @@ input.addEventListener('change', () => setFiles(input.files));
 ['dragleave','drop'].forEach(e => drop.addEventListener(e, ev => { ev.preventDefault(); drop.classList.remove('over'); }));
 drop.addEventListener('drop', ev => setFiles(ev.dataTransfer.files));
 /* ------------------------------------------------------- payment gate */
-/* Free: the check (verdict + small preview). Paid: the full 2000px
+/* Free: 5 fixes a day with full download, preview always free. Paid: the full 2000px
  * files and ZIP. The download token is issued server-side after a
  * verified Creem payment and kept in this browser only. */
 const paywallBox = document.getElementById('paywall');
 const paidNote = document.getElementById('paidNote');
+const quotaNote = document.getElementById('quotaNote');
+const compare = document.getElementById('compare');
+const compareRange = document.getElementById('compareRange');
+if (compare && compareRange) {
+  compareRange.addEventListener('input', () => compare.style.setProperty('--split', compareRange.value + '%'));
+}
+function showQuota(q){
+  if (!quotaNote || !q) return;
+  quotaNote.textContent = q.remaining + ' of ' + q.limit + ' free fixes left today. Counted per photo, resets at midnight UTC.';
+  const heroQuota = document.getElementById('heroQuota');
+  if (heroQuota) heroQuota.textContent = q.remaining + ' of ' + q.limit + ' free fixes left today, no account';
+}
+async function loadQuota(){
+  if (!GATE_ON) return;
+  try { const r = await fetch('/api/quota'); const d = await r.json(); showQuota(d.quota); } catch (e) {}
+}
 const TOKEN_KEY = 'mip-photo-token';
-const PLAN_LABEL = {single: 'Single', bundle: 'Bundle', agency: 'Agency'};
+const PLAN_LABEL = {single: 'Single', bundle: 'Bundle', agency: 'Agency', pro: 'Pro'};
 let photoToken = null;
 function loadToken(){ try { photoToken = localStorage.getItem(TOKEN_KEY); } catch (e) { photoToken = null; } }
 function saveToken(t){ photoToken = t; try { localStorage.setItem(TOKEN_KEY, t); } catch (e) {} }
@@ -430,7 +610,7 @@ async function checkPhotoToken(){
   try {
     const res = await fetch('/api/check-token?token=' + encodeURIComponent(photoToken));
     const data = await res.json();
-    if (!data.valid || data.kind !== 'photo') { clearToken(); return; }
+    if (!data.valid || (data.kind !== 'photo' && data.kind !== 'pro')) { clearToken(); return; }
     showPaidNote('Paid access active: ' + (PLAN_LABEL[data.plan] || data.plan) + ', ' + data.downloads_left + ' download' + (data.downloads_left === 1 ? '' : 's') + ' left.');
   } catch (e) { /* offline: keep the token, the download checks it */ }
 }
@@ -445,17 +625,14 @@ async function startCheckout(productId, requestId, fallbackHref){
     else paywallMsg('Checkout could not start: ' + err.message);
   }
 }
-function showPaywall(jobId){
+function showPaywall(jobId, summary){
   if (!GATE_ON) return;
   paywallBox.innerHTML = `
     <div class="paywall">
-      <h3>Your fixed photos are ready</h3>
-      <p>The free check is done. Download the full 2000px JPEG files and the ZIP report with a one-time payment. The download works for 24 hours after payment.</p>
-      <div class="plans-row">
-        <a class="buy" href="#" data-checkout="prod_37mpZte9khnqN9OLYn7ju1">Single, $5</a>
-        <a class="buy" href="#" data-checkout="prod_sKH9YnE7lpAYvPTJlanGj">Bundle, $13</a>
-        <a class="buy" href="#" data-checkout="prod_5dsstiwVVB2CAyShEkQYAV">Agency, $26</a>
-      </div>
+      <h3>${summary && summary.locked ? summary.locked + ' photo' + (summary.locked === 1 ? '' : 's') + ' still locked' : 'Your fixed photos are ready'}</h3>
+      <p>Your 5 free fixes for today are used up. You have seen the exact fixed image in the preview above. Pro at $4.99 per month unlocks 500 fixes per month with no daily cap, audit included, cancel anytime.</p>
+      ${PRO_CONFIGURED ? `<a class="buy primary-buy" href="#" data-checkout="${PRO_PRODUCT_ID}">Go Pro, $4.99 per month</a>` : `<span class="buy primary-buy" aria-disabled="true" style="opacity:.55;cursor:default">Pro checkout opens after setup</span><p class="trust-line">Pro billing is being set up. Free fixes reset at midnight UTC.</p>`}
+      <p class="trust-line">Photos stay in memory only and the job expires after 30 minutes. If the job expires, run the check again and your payment still unlocks it.</p>
       <p class="already">Already paid? Paste your Creem checkout ID: <input id="paidCheckoutId" placeholder="ch_..." autocomplete="off"> <button id="paidLookup" type="button">Unlock download</button></p>
       <p class="paywall-msg" id="paywallMsg"></p>
     </div>`;
@@ -471,7 +648,7 @@ function showPaywall(jobId){
       const res = await fetch('/api/verify', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({checkout_id: cid})});
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || 'Payment not verified');
-      if (data.kind !== 'photo') throw new Error('That payment is for the audit, not the photo fixer.');
+      if (data.kind !== 'photo' && data.kind !== 'pro') throw new Error('That payment is for the audit, not the photo fixer.');
       saveToken(data.token);
       hidePaywall();
       enableDownload(jobId);
@@ -499,12 +676,12 @@ async function verifyReturn(){
       showPaidNote('Payment could not be verified: ' + (data.error || 'unknown error') + ' If you paid, run a free check and paste your checkout ID there.');
       return;
     }
-    if (data.kind !== 'photo') return;
+    if (data.kind !== 'photo' && data.kind !== 'pro') return;
     saveToken(data.token);
     const reqId = q.get('request_id') || '';
     if (reqId.indexOf('photo:') === 0) enableDownload(reqId.slice(6));
     paidNote.style.color = 'var(--green)';
-    showPaidNote('Payment confirmed. Your download is unlocked for 24 hours.');
+    showPaidNote(data.kind === 'pro' ? 'Pro active for 30 days. Run a check and downloads unlock with no daily cap.' : 'Payment confirmed. Your download is unlocked for 24 hours.');
   } catch (e) { /* network error: the stored token still works */ }
 }
 go.addEventListener('click', async () => {
@@ -517,18 +694,40 @@ go.addEventListener('click', async () => {
     const data = await res.json();
     if (!res.ok) throw new Error(data.error || 'Processing failed');
     window.MIP_JOB = data.job_id;
-    results.innerHTML = data.results.map(r => `
+    window.MIP_SUMMARY = data.summary || null;
+    const sum = data.summary || {};
+    const blocker = sum.first_blocker;
+    const verdictHtml = `<div class="verdict">
+        <h3>${sum.overall === 'FAIL' ? 'Not ready yet. Here is the first blocker.' : 'Your fixed image passes the technical checks.'}</h3>
+        <p class="counts">${sum.pass_count || 0} checks PASS, ${sum.warn_count || 0} WARN, ${sum.fail_count || 0} FAIL across ${sum.photos || 0} photo${(sum.photos || 0) === 1 ? '' : 's'}.</p>
+        ${blocker ? `<p class="blocker"><strong>First blocker (${esc(blocker.status)}):</strong> ${esc(blocker.name)}. ${esc(blocker.detail)}</p><p class="blocker"><strong>Exact fix:</strong> ${esc(blocker.fix)}</p>` : '<p class="blocker">No blocker found in the technical checks. Confirm the content rules yourself: no text, logos, props, or extra products.</p>'}
+      </div>`;
+    results.innerHTML = verdictHtml + data.results.map((r, i) => `
       <div class="result">
         <strong>${esc(r.source_name)}</strong> &rarr; ${esc(r.output_name)}
         <span class="badge2 b-${r.overall}">${r.overall}</span>
-        ${r.preview ? `<img class="preview" src="${r.preview}" alt="Small preview of the fixed photo">` : ''}
+        ${r.preview ? `<div class="ba">
+          <figure><figcaption>BEFORE, your photo</figcaption><img src="${chosen[i] ? URL.createObjectURL(chosen[i]) : ''}" alt="Your original uploaded photo"></figure>
+          <figure><figcaption>AFTER, fixed preview ${r.preview_width || ''}px, watermarked</figcaption><img class="preview" src="${r.preview}" alt="Large watermarked preview of the fixed photo"></figure>
+        </div><p class="preview-note">Judge the cutout edges here. The full download is the same image at 2000px with no watermark.</p>` : ''}
+        <details><summary>All check details</summary>
         ${r.checks.map(c => `<div class="chk"><span class="s-${c.status}">${c.status}</span>: ${esc(c.name)}, ${esc(c.detail)}</div>`).join('')}
+        </details>
       </div>`).join('');
+    showQuota(data.quota);
     if (data.download_url) {
-      dl.href = data.download_url + (photoToken ? '?token=' + encodeURIComponent(photoToken) : '');
+      dl.href = data.download_url + (photoToken && data.access === 'paid' ? '?token=' + encodeURIComponent(photoToken) : '');
+      dl.textContent = data.access === 'free' ? 'Download free full 2000px ZIP' : 'Download ZIP (images + report)';
       dl.style.display = 'inline-block';
+      if (data.access === 'free') showPaidNote('Free fix used. ' + data.quota.remaining + ' of ' + data.quota.limit + ' free fixes left today.');
+    } else if (data.free_download_url) {
+      dl.href = data.free_download_url;
+      dl.textContent = 'Download ' + data.quota.granted + ' free full 2000px photo' + (data.quota.granted === 1 ? '' : 's');
+      dl.style.display = 'inline-block';
+      showPaidNote(data.quota.granted + ' free photo' + (data.quota.granted === 1 ? '' : 's') + ' unlocked. ' + data.quota.locked + ' still locked, preview above.');
+      showPaywall(data.job_id, Object.assign({}, data.summary, {locked: data.quota.locked}));
     } else if (GATE_ON) {
-      showPaywall(data.job_id);
+      showPaywall(data.job_id, Object.assign({}, data.summary, {locked: (data.quota || {}).locked || 0}));
     }
   } catch (err) {
     results.innerHTML = `<div class="result"><span class="s-FAIL">Error:</span> ${esc(err.message)}</div>`;
@@ -542,7 +741,7 @@ dl.addEventListener('click', async (ev) => {
     let msg = 'Download failed.';
     try { msg = (await res.json()).error || msg; } catch (e) {}
     results.innerHTML = `<div class="result"><span class="s-FAIL">Download:</span> ${esc(msg)}</div>` + results.innerHTML;
-    if (res.status === 404 && GATE_ON && window.MIP_JOB) showPaywall(window.MIP_JOB);
+    if (res.status === 404 && GATE_ON && window.MIP_JOB) showPaywall(window.MIP_JOB, window.MIP_SUMMARY);
     return;
   }
   const blob = await res.blob();
@@ -563,7 +762,12 @@ if (GATE_ON) {
     });
   });
 }
+document.querySelectorAll('[data-pro-checkout]').forEach(a => a.addEventListener('click', ev => {
+  ev.preventDefault();
+  startCheckout(a.getAttribute('data-pro-checkout'), 'pro', null);
+}));
 loadToken();
+loadQuota();
 verifyReturn().finally(checkPhotoToken);
 </script>
 </body>

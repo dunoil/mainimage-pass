@@ -43,10 +43,12 @@ import time
 import uuid
 import zipfile
 
-from flask import Flask, jsonify, request, send_file, render_template
-from PIL import Image
+from flask import Flask, jsonify, make_response, request, send_file, render_template
+from PIL import Image, ImageDraw, ImageFont
 
+import funnel
 import payment
+import quota
 from processing import process_image, measure_image
 from report import build_report
 
@@ -91,20 +93,115 @@ def _prune_jobs():
         del JOBS[job_id]
 
 
+PREVIEW_MAX_PX = 800
+
+
+def _watermark(img):
+    """Light diagonal watermark so the large preview can be judged
+    for edge quality but is not a usable listing image. The full
+    2000px file has no watermark and stays behind the payment gate."""
+    overlay = Image.new("RGBA", img.size, (0, 0, 0, 0))
+    draw = ImageDraw.Draw(overlay)
+    text = "MainImage Pass preview"
+    size = max(18, img.size[0] // 24)
+    font = None
+    for path in ("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf",
+                 "/usr/share/fonts/truetype/noto/NotoSans-Bold.ttf"):
+        try:
+            font = ImageFont.truetype(path, size)
+            break
+        except Exception:
+            continue
+    if font is None:
+        font = ImageFont.load_default()
+    text_w = draw.textlength(text, font=font)
+    step_x = int(text_w + 90)
+    step_y = max(170, img.size[1] // 3)
+    for y in range(-step_y, img.size[1] + step_y, step_y):
+        for x in range(-step_x, img.size[0] + step_x, step_x):
+            draw.text((x, y), text, font=font, fill=(20, 32, 43, 58))
+    overlay = overlay.rotate(24, resample=Image.BICUBIC, expand=False)
+    return Image.alpha_composite(img.convert("RGBA"), overlay).convert("RGB")
+
+
 def _make_preview(output_bytes):
-    """Small JPEG preview (480px) of a fixed image, as a data URI.
-    The free check shows this; the full 2000px file stays server-side
-    until a verified payment unlocks the download. Returns None if
-    the preview cannot be built."""
+    """Large watermarked JPEG preview (800px) of a fixed image, as a
+    data URI. Big enough to judge cutout edges before paying, small
+    and marked enough that it cannot replace the paid 2000px file.
+    Returns (data_uri, width, height) or (None, 0, 0)."""
     try:
         img = Image.open(io.BytesIO(output_bytes)).convert("RGB")
-        img.thumbnail((480, 480), Image.LANCZOS)
+        img.thumbnail((PREVIEW_MAX_PX, PREVIEW_MAX_PX), Image.LANCZOS)
+        img = _watermark(img)
         buf = io.BytesIO()
-        img.save(buf, format="JPEG", quality=70)
-        return ("data:image/jpeg;base64,"
-                + base64.b64encode(buf.getvalue()).decode("ascii"))
+        img.save(buf, format="JPEG", quality=82)
+        uri = ("data:image/jpeg;base64,"
+               + base64.b64encode(buf.getvalue()).decode("ascii"))
+        return uri, img.size[0], img.size[1]
     except Exception:
-        return None
+        return None, 0, 0
+
+
+FIX_BY_CHECK = {
+    "Subject detected": "Re-shoot the product against a plain background so it can be isolated.",
+    "Background removal isolated the product": "Re-shoot on a plain background. The current scene is too busy to cut out cleanly.",
+    "Source resolution": "Re-shoot at 2000px or larger. Upscaling cannot invent the detail Amazon zoom needs.",
+    "File format": "Upload a JPG or PNG photo.",
+}
+
+
+def _fix_for(check):
+    if check.get("name") in FIX_BY_CHECK:
+        return FIX_BY_CHECK[check["name"]]
+    if "Background pure white" in check.get("name", ""):
+        return "Use the fixed image in the preview. Its background is measured pure white RGB(255,255,255)."
+    if "frame" in check.get("name", "").lower():
+        return "Use the fixed image in the preview. The product is centered at the 85 percent frame fill target."
+    return check.get("detail", "")
+
+
+def recommended_plan(photo_count):
+    """One run processes one listing of up to 10 photos, so the honest
+    preselected plan is Single at $5. Bundle and Agency stay visible
+    as secondary choices for sellers with more listings coming."""
+    if photo_count <= 10:
+        return {"plan": "single", "product_id": "prod_37mpZte9khnqN9OLYn7ju1",
+                "label": "Single, 1 listing", "price_usd": 5}
+    return {"plan": "bundle", "product_id": "prod_sKH9YnE7lpAYvPTJlanGj",
+            "label": "Bundle, 5 listings", "price_usd": 13}
+
+
+def _verdict_summary(results):
+    checks = [c for r in results for c in r.get("checks", [])]
+    counts = {"PASS": 0, "WARN": 0, "FAIL": 0}
+    for c in checks:
+        if c.get("status") in counts:
+            counts[c["status"]] += 1
+    blocker = None
+    for status in ("FAIL", "WARN"):
+        for r in results:
+            for c in r.get("checks", []):
+                if c.get("status") == status:
+                    blocker = {"photo": r.get("source_name", ""),
+                               "name": c.get("name", ""),
+                               "status": status,
+                               "detail": c.get("detail", ""),
+                               "fix": _fix_for(c)}
+                    break
+            if blocker:
+                break
+        if blocker:
+            break
+    photos = sum(1 for r in results if r.get("output_bytes"))
+    return {
+        "photos": photos,
+        "pass_count": counts["PASS"],
+        "warn_count": counts["WARN"],
+        "fail_count": counts["FAIL"],
+        "overall": "FAIL" if counts["FAIL"] else "PASS",
+        "first_blocker": blocker,
+        "recommended_plan": recommended_plan(photos),
+    }
 
 
 def _bearer_token():
@@ -114,14 +211,98 @@ def _bearer_token():
     return None
 
 
+COOKIE_NAME = "mip_free_id"
+
+
+def _identity():
+    """Return (identity_hash, cookie_value, is_new). The cookie is a
+    random value, the stored key is a hash of IP plus cookie."""
+    cookie_value = request.cookies.get(COOKIE_NAME, "")
+    is_new = not cookie_value
+    if is_new:
+        cookie_value = uuid.uuid4().hex
+    ident = quota.identity_hash(request.remote_addr or "", cookie_value)
+    return ident, cookie_value, is_new
+
+
+def _with_cookie(resp, cookie_value, is_new):
+    if is_new:
+        resp.set_cookie(COOKIE_NAME, cookie_value, max_age=180 * 24 * 3600,
+                        httponly=True, samesite="Lax",
+                        secure=request.is_secure)
+    return resp
+
+
 @app.get("/")
 def index():
-    return render_template("index.html", gate_on=payment.GATE_ON)
+    funnel.record("page_view")
+    ident, cookie_value, is_new = _identity()
+    resp = make_response(render_template(
+        "index.html", gate_on=payment.GATE_ON,
+        pro_configured=payment.pro_configured(),
+        pro_product_id=payment.pro_product_id()))
+    return _with_cookie(resp, cookie_value, is_new)
+
+
+@app.get("/api/quota")
+def api_quota():
+    ident, cookie_value, is_new = _identity()
+    resp = jsonify({"quota": quota.free_status(ident),
+                    "pro_price_usd": quota.PRO_PRICE_USD,
+                    "pro_monthly_cap": quota.PRO_MONTHLY_CAP,
+                    "pro_configured": payment.pro_configured()})
+    return _with_cookie(resp, cookie_value, is_new)
+
+
+@app.get("/api/funnel-counts")
+def api_funnel_counts():
+    """Aggregate funnel counters, token protected. Returns 404 when
+    FUNNEL_ADMIN_TOKEN is not set. Counts only, no personal data."""
+    import hmac as _hmac
+    expected = os.environ.get("FUNNEL_ADMIN_TOKEN", "").strip()
+    given = request.headers.get("X-Funnel-Token", "")
+    if not expected or not _hmac.compare_digest(given, expected):
+        return jsonify({"error": "Not found."}), 404
+    return jsonify({"counters": funnel.snapshot(),
+                    "events": list(funnel.EVENTS)})
 
 
 @app.get("/audit")
 def audit():
     return render_template("audit.html", gate_on=payment.GATE_ON)
+
+
+SITE = "https://mainimagepass.site"
+
+
+@app.get("/guides/amazon-listing-suppressed-main-image")
+def guide_suppressed():
+    return render_template("guide-suppressed.html")
+
+
+@app.get("/robots.txt")
+def robots():
+    body = ("User-agent: *\n"
+            "Allow: /\n"
+            "Disallow: /api/\n"
+            "Disallow: /download/\n"
+            "\n"
+            "Sitemap: " + SITE + "/sitemap.xml\n")
+    return app.response_class(body, mimetype="text/plain")
+
+
+@app.get("/sitemap.xml")
+def sitemap():
+    pages = [("/", "1.0"), ("/audit", "0.9"),
+             ("/guides/amazon-listing-suppressed-main-image", "0.9"),
+             ("/privacy", "0.3"), ("/terms", "0.3")]
+    urls = "".join(
+        "<url><loc>%s%s</loc><priority>%s</priority></url>"
+        % (SITE, path, prio) for path, prio in pages)
+    body = ('<?xml version="1.0" encoding="UTF-8"?>'
+            '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'
+            + urls + "</urlset>")
+    return app.response_class(body, mimetype="application/xml")
 
 
 @app.get("/privacy")
@@ -167,33 +348,91 @@ def api_process():
     job_id = uuid.uuid4().hex[:12]
     public_results = [{k: v for k, v in r.items() if k != "output_bytes"}
                       for r in results]
-    n_files = sum(1 for r in results if r.get("output_bytes"))
-    JOBS[job_id] = {"zip": zip_buf.getvalue(), "results": public_results,
-                    "created": time.time(), "files": n_files}
-    _prune_jobs()
-    if not payment.GATE_ON:
-        return jsonify({
-            "job_id": job_id,
-            "download_url": f"/download/{job_id}",
-            "results": public_results,
-        })
-    # Gate on: the free run shows the verdict and a small preview.
-    # The download link is only included when a valid payment token
-    # rides along (a paying seller re-running the check).
-    token = request.form.get("token") or _bearer_token()
-    payload = payment.verify_token(token) if token else None
-    paid = bool(payload and payload.get("kind") == "photo"
-                and payment.token_downloads_left(payload) > 0)
+    outputs = [r for r in results if r.get("output_bytes")]
+    n_files = len(outputs)
+    summary = _verdict_summary(results)
+    shown = False
     for r, pub in zip(results, public_results):
         if r.get("output_bytes"):
-            pub["preview"] = _make_preview(r["output_bytes"])
-    return jsonify({
-        "job_id": job_id,
-        "gate": True,
-        "download_url": f"/download/{job_id}" if paid else None,
-        "results": public_results,
-    })
+            uri, pw, ph = _make_preview(r["output_bytes"])
+            pub["preview"] = uri
+            pub["preview_width"] = pw
+            pub["preview_height"] = ph
+            pub["preview_watermarked"] = True
+            shown = shown or bool(uri)
+    funnel.record("free_check")
+    if shown:
+        funnel.record("preview_shown")
 
+    ident, cookie_value, is_new = _identity()
+    token = request.form.get("token") or _bearer_token()
+    payload = payment.verify_token(token) if token else None
+
+    access = "open"
+    granted = n_files
+    pro_info = None
+    if payment.GATE_ON:
+        if payload and payload.get("kind") == "photo" and \
+                payment.token_downloads_left(payload) > 0:
+            access = "paid"
+        elif payload and payload.get("kind") == "pro":
+            granted_pro = quota.consume_pro(payload["jti"], n_files)
+            pro_info = quota.pro_status(payload["jti"])
+            if granted_pro == n_files and n_files:
+                access = "pro"
+            else:
+                access = "pro_cap"
+                granted = 0
+                funnel.record("quota_exhausted")
+        else:
+            granted = quota.consume_free(ident, n_files)
+            for _ in range(granted):
+                funnel.record("free_fix_used")
+            if granted == n_files and n_files:
+                access = "free"
+            elif granted > 0:
+                access = "partial"
+                funnel.record("quota_exhausted")
+            else:
+                access = "locked"
+                funnel.record("quota_exhausted")
+
+    # Free partial ZIP holds only the granted photos, in upload order.
+    # The rest stay locked behind Pro or a one time pack. No photo is
+    # silently dropped: the response names granted and locked counts.
+    free_zip = None
+    if access == "partial" and granted:
+        buf = io.BytesIO()
+        with zipfile.ZipFile(buf, "w", zipfile.ZIP_DEFLATED) as zf:
+            for r in outputs[:granted]:
+                zf.writestr(r["output_name"], r["output_bytes"])
+            zf.writestr("report.html", build_report(results))
+        free_zip = buf.getvalue()
+
+    JOBS[job_id] = {"zip": zip_buf.getvalue(), "free_zip": free_zip,
+                    "results": public_results, "created": time.time(),
+                    "files": n_files, "identity": ident,
+                    "access": access, "granted": granted}
+    _prune_jobs()
+
+    unlocked = access in ("open", "paid", "pro", "free")
+    body = {
+        "job_id": job_id,
+        "gate": bool(payment.GATE_ON),
+        "access": access,
+        "download_url": f"/download/{job_id}" if unlocked else None,
+        "free_download_url": (f"/download/{job_id}?part=free"
+                              if access == "partial" else None),
+        "quota": dict(quota.free_status(ident), granted=granted,
+                      locked=max(0, n_files - granted)
+                      if access in ("partial", "locked") else 0),
+        "pro": pro_info,
+        "summary": summary,
+        "results": public_results,
+    }
+    if not payment.GATE_ON:
+        body.pop("gate")
+    return _with_cookie(jsonify(body), cookie_value, is_new)
 
 @app.post("/api/audit-measure")
 def api_audit_measure():
@@ -234,43 +473,64 @@ def api_audit_measure():
 @app.get("/download/<job_id>")
 def download(job_id):
     _prune_jobs()
-    if payment.GATE_ON:
-        token = request.args.get("token") or _bearer_token()
-        if not token:
-            return jsonify({"error": "This download needs a verified "
-                            "payment. Run the free check, then buy a "
-                            "pack to unlock it."}), 402
-        payload = payment.verify_token(token)
-        if not payload or payload.get("kind") != "photo":
-            return jsonify({"error": "Payment token is missing, expired "
-                            "or not for the photo fixer."}), 403
-        if payment.token_downloads_left(payload) <= 0:
-            return jsonify({"error": "This payment has no downloads "
-                            "left. Buy another pack to download more."}), 403
-        job = JOBS.get(job_id)
-        if not job:
-            return jsonify({"error": "Job not found: it expired after "
-                            "30 minutes or the server restarted. Re-run "
-                            "the free check, your payment is already "
-                            "recorded and the download will unlock."}), 404
-        payment.note_download(payload)
-        return send_file(
-            io.BytesIO(job["zip"]),
-            mimetype="application/zip",
-            as_attachment=True,
-            download_name=f"mainimage-pass-{job_id}.zip",
-        )
     job = JOBS.get(job_id)
     if not job:
-        return jsonify({"error": "Job not found (jobs are kept for "
-                        "30 minutes, in memory only)."}), 404
-    return send_file(
-        io.BytesIO(job["zip"]),
-        mimetype="application/zip",
-        as_attachment=True,
-        download_name=f"mainimage-pass-{job_id}.zip",
-    )
+        return jsonify({"error": "Job not found: it expired after "
+                        "30 minutes or the server restarted. Run the "
+                        "check again. A payment or Pro token still "
+                        "unlocks the new run."}), 404
+    ident, cookie_value, is_new = _identity()
+    same_browser = job.get("identity") == ident
 
+    def serve(blob):
+        funnel.record("download")
+        resp = make_response(send_file(
+            io.BytesIO(blob), mimetype="application/zip",
+            as_attachment=True,
+            download_name=f"mainimage-pass-{job_id}.zip"))
+        return _with_cookie(resp, cookie_value, is_new)
+
+    if not payment.GATE_ON:
+        return serve(job["zip"])
+
+    # Partial free grant: first granted photos only, same browser.
+    if request.args.get("part") == "free":
+        if job.get("access") == "partial" and same_browser and job.get("free_zip"):
+            return serve(job["free_zip"])
+        return jsonify({"error": "No free download for this job in "
+                        "this browser. Run the check again."}), 402
+
+    # Fully unlocked at process time by free quota or Pro.
+    if job.get("access") in ("free", "pro") and same_browser:
+        if job.get("access") == "pro":
+            funnel.record("paid_unlock")
+        return serve(job["zip"])
+
+    token = request.args.get("token") or _bearer_token()
+    if not token:
+        return jsonify({"error": "Free fixes for today are used up. "
+                        "The preview is still yours to judge. Pro at "
+                        "$4.99 per month or a one time pack unlocks "
+                        "the full 2000px download."}), 402
+    payload = payment.verify_token(token)
+    if payload and payload.get("kind") == "pro":
+        # Pro token presented at download time for a locked job.
+        if quota.consume_pro(payload["jti"], job.get("files", 0)) == job.get("files", 0) and job.get("files"):
+            job["access"] = "pro"
+            job["identity"] = ident
+            funnel.record("paid_unlock")
+            return serve(job["zip"])
+        return jsonify({"error": "Pro fair use cap for this month is "
+                        "reached. Free fixes reset at midnight UTC."}), 403
+    if not payload or payload.get("kind") != "photo":
+        return jsonify({"error": "Payment token is missing, expired "
+                        "or not for the photo fixer."}), 403
+    if payment.token_downloads_left(payload) <= 0:
+        return jsonify({"error": "This payment has no downloads "
+                        "left. Buy another pack to download more."}), 403
+    payment.note_download(payload)
+    funnel.record("paid_unlock")
+    return serve(job["zip"])
 
 # ---------------------------------------------------------- payment gate
 @app.post("/api/checkout")
@@ -284,9 +544,16 @@ def api_checkout():
     return_to = data.get("return_to", "/") or "/"
     if not return_to.startswith("/"):
         return_to = "/"
+    if payment.pro_product_id() and product_id == payment.pro_product_id():
+        if not payment.pro_configured():
+            return jsonify({"error": "Pro checkout is not set up yet."}), 503
+        funnel.record("checkout_start")
+        return jsonify({"checkout_url": payment.pro_checkout_url(),
+                        "checkout_id": None, "pro": True})
     static = payment.STATIC_LINKS.get(product_id)
     if not static:
         return jsonify({"error": "Unknown product."}), 400
+    funnel.record("checkout_start")
     if not payment.GATE_ON or product_id not in payment.PRODUCTS:
         return jsonify({"checkout_url": static, "checkout_id": None})
     success_url = request.host_url.rstrip("/") + return_to
@@ -322,6 +589,7 @@ def api_verify():
                 checkout_id, product_id, signature, raw_qs)
         except ValueError as e:
             return jsonify({"error": str(e)}), 402
+        funnel.record("payment_verified")
         return jsonify(result)
     data = request.get_json(silent=True) or {}
     try:
@@ -329,6 +597,7 @@ def api_verify():
             data.get("checkout_id", ""), data.get("product_id") or None)
     except ValueError as e:
         return jsonify({"error": str(e)}), 402
+    funnel.record("payment_verified")
     return jsonify(result)
 
 
@@ -337,11 +606,14 @@ def api_check_token():
     payload = payment.verify_token(request.args.get("token", ""))
     if not payload:
         return jsonify({"valid": False})
+    left = (quota.pro_status(payload["jti"])["remaining"]
+            if payload["kind"] == "pro"
+            else payment.token_downloads_left(payload))
     return jsonify({
         "valid": True,
         "kind": payload["kind"],
         "plan": payload["plan"],
-        "downloads_left": payment.token_downloads_left(payload),
+        "downloads_left": left,
         "expires_at": payload["exp"],
     })
 

@@ -143,8 +143,8 @@ def open_mode():
         check("gate flag false on home", b"GATE_ON = false" in home, "")
         status, _, audit_html = req("GET", "/audit")
         check("gate flag false on audit", b"MIP_GATE = false" in audit_html, "")
-        check("new prices on page", b"$5" in home and b"$13" in home
-              and b"$26" in home, "")
+        check("free and Pro pricing on page",
+              b"5 free fixes" in home and b"$4.99" in home, "")
         for path in ("/audit", "/privacy", "/terms"):
             status, _, _ = req("GET", path)
             check("%s 200" % path, status == 200, str(status))
@@ -172,8 +172,9 @@ def gate_mode():
         check("gate flag true on audit", b"MIP_GATE = true" in audit_html, "")
         status, data = post_photo()
         check("free process 200", status == 200, str(status) + " " + str(data)[:200])
-        check("gate hides download_url",
-              data.get("gate") is True and data.get("download_url") is None,
+        check("gate free quota unlocks first fix",
+              data.get("gate") is True and bool(data.get("download_url"))
+              and data.get("access") == "free",
               str(data)[:200])
         check("free run has previews",
               bool(data["results"]) and

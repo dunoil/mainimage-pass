@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 330 64" role="img" aria-label="MainImage Pass">
+  <rect x="3" y="3" width="58" height="58" rx="14" fill="#FFFFFF"/>
+  <path d="M14 26V16a2 2 0 0 1 2-2h10M38 14h10a2 2 0 0 1 2 2v10M50 38v10a2 2 0 0 1-2 2H38M26 50H16a2 2 0 0 1-2-2V38" fill="none" stroke="#14202B" stroke-width="5" stroke-linecap="round"/>
+  <path d="M21 33.5 29 41l14-16" fill="none" stroke="#E05F00" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="76" y="41" font-family="Arial, Helvetica, sans-serif" font-size="30" font-weight="800" fill="#FFFFFF">MainImage <tspan fill="#FF7A1A">Pass</tspan></text>
+</svg>

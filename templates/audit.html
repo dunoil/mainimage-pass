@@ -3,9 +3,19 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Suppression Rescue Audit: Find Why Amazon Suppressed Your Listing</title>
-<meta name="description" content="Upload your main image and title. The audit reads the actual pixels and checks all 10 Amazon rules. It names the first blocker with the exact fix. $3 per listing, $9 for 5.">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='4' fill='%23ff7a1a'/%3E%3C/svg%3E">
+<title>Amazon Listing Suppressed? Free Suppression Audit | MainImage Pass</title>
+<meta name="description" content="Upload your main image and title. The audit reads the actual pixels and checks all 10 Amazon rules. It names the first blocker with the exact fix. Free score and first blocker, full report included in Pro.">
+<link rel="canonical" href="https://mainimagepass.site/audit">
+<link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Amazon listing suppressed? Find the exact blocker">
+<meta property="og:description" content="Free score and first blocker. Ten Amazon rules checked on your actual pixels.">
+<meta property="og:url" content="https://mainimagepass.site/audit">
+<meta property="og:image" content="https://mainimagepass.site/static/og-image.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Amazon listing suppressed? Find the exact blocker">
+<meta name="twitter:description" content="Free score and first blocker. Ten Amazon rules checked on your actual pixels.">
+<meta name="twitter:image" content="https://mainimagepass.site/static/og-image.png">
 <style>
   /* --brand-deep / --green-deep are the text-safe versions of the
    * brand colors: white text on bright --brand is 2.61:1 and on
@@ -269,17 +279,39 @@
     .print-head p{color:var(--mut);font-size:.9rem;margin:0}
     .gauge-panel,.hero-block,.check-row{break-inside:avoid}
   }
+  /* V3: match home inspection bench header and footer */
+  body{background:#fdfbf7}
+  header{background:rgba(14,24,34,.94);border-bottom:1px solid rgba(255,255,255,.09)}
+  header .logo{color:#fff}
+  header .logo span{color:#ffb25e}
+  header .navlink{color:#c7d3de}
+  header .navlink:hover{color:#fff}
+  .hero{background:
+    radial-gradient(720px 420px at 88% -10%,rgba(255,122,26,.22),transparent 62%),
+    linear-gradient(rgba(255,255,255,.045) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(255,255,255,.045) 1px,transparent 1px),
+    linear-gradient(180deg,#0e1822,#162635);
+    background-size:auto,44px 44px,44px 44px,auto;
+    color:#fff;max-width:none;padding:56px 20px 48px}
+  .hero h1{color:#fff;font-size:clamp(2rem,5.2vw,3.2rem);letter-spacing:-.03em;text-wrap:balance}
+  .hero h1 em{color:#ffb25e}
+  .hero p{color:#c7d3de}
+  .hero .chip{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.16);color:#e8eff5}
+  .hero .chip b{color:#2fd673}
+  footer{background:#0e1822;color:#9fb2c2;border-top:none;padding:44px 0 48px}
+  footer a{color:#c7d3de}
+  @media print{.hero{background:#fff;color:#14202b}.hero h1{color:#14202b}}
 </style>
 </head>
 <body>
-<header><div class="wrap bar"><a class="logo" href="/">MainImage <span>Pass</span></a><a class="navlink" href="/">Photo fixer</a><a class="hcta" href="#tool"><span class="hcta-full">Run the audit</span><span class="hcta-short">Run audit</span></a></div></header>
+<header><div class="wrap bar"><a class="logo" href="/" aria-label="MainImage Pass home"><img src="/static/logo-mark.svg" alt="" width="38" height="38" style="width:38px;height:38px;border-radius:10px">MainImage <span>Pass</span></a><a class="navlink" href="/">Photo fixer</a><a class="hcta" href="#tool"><span class="hcta-full">Run the audit</span><span class="hcta-short">Run audit</span></a></div></header>
 
 <div class="hero wrap">
   <h1>Your listing is suppressed.<br>Find out why in <em>30 seconds.</em></h1>
   <p>Upload the main image and paste the title. The audit reads the actual pixels and checks all 10 Amazon rules. It names the first blocker with the exact fix. No guessing, no generic checklist.</p>
   <div class="chips">
-    <span class="chip"><b>&#10003;</b> $3 per listing</span>
-    <span class="chip"><b>&#10003;</b> $9 for 5 listings</span>
+    <span class="chip"><b>&#10003;</b> Free score and first blocker</span>
+    <span class="chip"><b>&#10003;</b> Full report included in Pro</span>
     <span class="chip"><b>&#10003;</b> Rules version stamped on every report</span>
     <span class="chip"><b>&#10003;</b> Measured on our server, nothing stored</span>
   </div>
@@ -363,11 +395,10 @@
         <button class="ghost" id="printBtn" type="button">Print the report</button>
       </div>
       <div class="lock-note" id="reportPaywall" style="display:none">
-        <h3 style="margin:0">The full report is part of the paid audit</h3>
-        <p>Your score and first blocker are above, free. Download or print the one-page report with the full 10-rule checklist and every fix, in order, with a one-time payment.</p>
+        <h3 style="margin:0">The full report is included in Pro</h3>
+        <p>Your score and first blocker are above, free. Download or print the one-page report with the full 10-rule checklist and every fix, in order. Pro is $4.99 per month, cancel anytime.</p>
         <div class="report-actions" style="margin-top:12px">
-          <button class="btn" id="buyReportSingle" type="button">Buy single report, $3</button>
-          <button class="btn" id="buyReportPack" type="button">Buy 5 reports, $9</button>
+          <a class="btn" href="/#pricing">Go Pro, $4.99 per month</a>
         </div>
         <p class="already">Already paid? Paste your Creem checkout ID: <input id="paidAuditCheckoutId" placeholder="ch_..." autocomplete="off"> <button id="paidAuditLookup" type="button">Unlock report</button></p>
         <p id="reportPaywallMsg" style="color:var(--red);font-weight:700;min-height:1.2em"></p>
@@ -379,13 +410,13 @@
 <section id="pack">
   <div class="wrap">
     <h2>Audit 5 listings at once</h2>
-    <p class="sub">The 5-pack, $9. Fill in up to five listings and press Run the pack. You get one results table. Open any row in the main tool to fix it.</p>
+    <p class="sub">Included in Pro. Fill in up to five listings and press Run the pack. You get one results table. Open any row in the main tool to fix it.</p>
     <div id="packSlots"></div>
     <div class="lock-note" id="packLock" style="display:none">
-      <h3 style="margin:0">The 5-pack is part of the paid audit</h3>
-      <p>Run five listings in one session and get one results table. Buy the 5-pack for $9, then run it any time. The single audit above stays free to check.</p>
+      <h3 style="margin:0">The 5 listing pack is included in Pro</h3>
+      <p>Run five listings in one session and get one results table. Go Pro at $4.99 per month, then run it any time. The single audit above stays free to check.</p>
       <div class="report-actions" style="margin-top:12px">
-        <button class="btn" id="buyPackBtn" type="button">Buy the 5-pack, $9</button>
+        <a class="btn" href="/#pricing">Go Pro, $4.99 per month</a>
       </div>
       <p class="already">Already paid? Paste your Creem checkout ID: <input id="paidPackCheckoutId" placeholder="ch_..." autocomplete="off"> <button id="paidPackLookup" type="button">Unlock the pack</button></p>
       <p id="packLockMsg" style="color:var(--red);font-weight:700;min-height:1.2em"></p>
@@ -436,39 +467,34 @@
 <section id="pricing">
   <div class="wrap">
     <h2>One audit, one price</h2>
-    <p class="sub">Pay per listing. No subscription, no credits that expire.</p>
+    <p class="sub">Run the audit free to see your score and first blocker. The full report is included in Pro.</p>
     <div class="plans">
       <div class="plan">
-        <h3>Single listing</h3>
-        <div class="price">$3</div>
-        <div class="per">per listing</div>
+        <h3>Free check</h3>
+        <div class="price">$0</div>
+        <div class="per">score and first blocker</div>
         <ul>
-          <li>Full 10-rule audit</li>
+          <li>Full 10-rule audit run</li>
           <li>First blocker named with its fix</li>
-          <li>One-page report to download</li>
-          <li>One-click title fixes</li>
+          <li>No account, no card</li>
         </ul>
-        <!-- Checkout wired to the live Creem product link on 30 Nov 2026. -->
-        <a class="btn" data-plan="audit-single" href="https://www.creem.io/product/prod_RXbnkah3KLP0kpIsXqmFL">Buy single audit, $3</a>
+        <a class="btn" href="#tool">Run the audit free</a>
       </div>
       <div class="plan hot">
-        <span class="hotbadge">BEST VALUE</span>
-        <h3>Five listings</h3>
-        <div class="price">$9</div>
-        <div class="per">for 5 listings ($1.80 each)</div>
+        <span class="hotbadge">INCLUDED IN PRO</span>
+        <h3>Pro</h3>
+        <div class="price">$4.99</div>
+        <div class="per">per month, cancel anytime</div>
         <ul>
-          <li>Everything in Single</li>
-          <li>Audit 5 listings, any time</li>
-          <li>Same report for each one</li>
-          <li>Save $6 vs 5 singles</li>
+          <li>Full report download and print</li>
+          <li>Audit 5 listings at once</li>
+          <li>500 photo fixes per month, no daily cap</li>
+          <li>5 free fixes per day without Pro</li>
         </ul>
-        <!-- Checkout wired to the live Creem product link on 30 Nov 2026. -->
-        <a class="btn" data-plan="audit-5" href="https://www.creem.io/product/prod_6606Plr36yLgdYkkv5ISjP">Buy 5 audits, $9</a>
+        <a class="btn" href="/#pricing">See Pro</a>
       </div>
     </div>
-    {% if gate_on %}<p class="launch-note">Run the audit free to see your score and first blocker. Buy a report to download the full 10-rule report and the fix checklist.</p>
-    {% else %}<p class="launch-note">Checkout is live. Buy above, then run the audit. You get the same 10 rules, the same report, the same first blocker.</p>{% endif %}
-  </div>
+    <p class="launch-note">Already paid for an audit before? Paste your Creem checkout ID below the report and it still unlocks.</p>  </div>
 </section>
 
 <section id="faq">
@@ -488,15 +514,15 @@
         <p>A faint watermark printed across the product itself is hard to read from pixels, so the report tells you to check by eye. Props, packaging and accessories that do not ship in the box cannot be detected from pixels either. The report lists these limits plainly.</p>
       </details>
       <details>
-        <summary>What do I get for $3?</summary>
-        <p>The full 10-rule audit on one listing, the first blocker named with its exact fix, the fix checklist in the order that costs the most money, one-click fixes for the title, and a one-page report you can download or print.</p>
+        <summary>What does Pro include?</summary>
+        <p>Pro at $4.99 per month includes the full 10-rule audit report you can download or print, the fix checklist in the order that costs the most money, one-click fixes for the title, 5 listing audits at once, and 500 photo fixes per month with no daily cap. Cancel anytime on Creem.</p>
       </details>
     </div>
   </div>
 </section>
 
-<footer><div class="wrap">MainImage Pass, built for Amazon sellers. Not affiliated with Amazon, Inc.<br>
-<a href="/privacy">Privacy Policy</a> &middot; <a href="/terms">Terms of Service</a> &middot; <a href="/">Photo fixer</a></div></footer>
+<footer><div class="wrap"><img src="/static/logo-mark.svg" alt="" width="34" height="34" style="width:34px;height:34px;border-radius:9px;margin:0 auto 8px"><br>MainImage Pass, built for Amazon sellers. Not affiliated with Amazon, Inc.<br>
+<a href="/">Photo fixer</a> &middot; <a href="/guides/amazon-listing-suppressed-main-image">Suppressed listing guide</a> &middot; <a href="/privacy">Privacy Policy</a> &middot; <a href="/terms">Terms of Service</a></div></footer>
 
 <script src="/static/audit/rules.js"></script>
 <script src="/static/audit/engine.js"></script>

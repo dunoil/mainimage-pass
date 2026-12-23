@@ -72,6 +72,35 @@ GATE_ON = bool(CREEM_API_KEY)
 # Download token lifetime: a day is enough to pay, return and download,
 # short enough that a shared token stops working quickly.
 TOKEN_TTL_SECONDS = 24 * 3600
+# Pro subscription, v2 simplification: a verified Pro payment issues a
+# token valid 30 days. Recurring billing, cancellation, and refunds
+# happen on the Creem side and must be verified before launch. The
+# Creem subscription product does not exist yet, so its product ID and
+# checkout link come from the environment and are never invented here.
+PRO_TOKEN_TTL_SECONDS = 30 * 24 * 3600
+PRO_PRICE_CENTS = 499
+PRO_MONTHLY_CAP = 500
+
+
+# Public Creem subscription product, created and verified live
+# 23 Dec 2026. Env vars still override for staging or rotation.
+DEFAULT_PRO_PRODUCT_ID = "prod_6vtp9itzeFPOLoTjkGK2xz"
+DEFAULT_PRO_CHECKOUT_URL = (
+    "https://www.creem.io/product/prod_6vtp9itzeFPOLoTjkGK2xz")
+
+
+def pro_product_id():
+    return os.environ.get(
+        "CREEM_PRO_PRODUCT_ID", DEFAULT_PRO_PRODUCT_ID).strip()
+
+
+def pro_checkout_url():
+    return os.environ.get(
+        "CREEM_PRO_CHECKOUT_URL", DEFAULT_PRO_CHECKOUT_URL).strip()
+
+
+def pro_configured():
+    return bool(pro_product_id() and pro_checkout_url())
 
 # product_id -> {kind, plan, price_cents, downloads, label}. DFY plans
 # are deliberately absent: human work by email is never gated.
@@ -134,7 +163,7 @@ def _sign(payload_bytes):
     ).digest()
 
 
-def issue_token(kind, plan, checkout_id, order_id=None):
+def issue_token(kind, plan, checkout_id, order_id=None, ttl_seconds=None):
     """Issue a signed download token for a verified payment."""
     now = int(time.time())
     payload = {
@@ -144,7 +173,7 @@ def issue_token(kind, plan, checkout_id, order_id=None):
         "checkout_id": checkout_id,
         "order_id": order_id,
         "iat": now,
-        "exp": now + TOKEN_TTL_SECONDS,
+        "exp": now + (ttl_seconds or TOKEN_TTL_SECONDS),
         "jti": uuid.uuid4().hex[:16],
     }
     raw = json.dumps(payload, sort_keys=True, separators=(",", ":")).encode()
@@ -169,12 +198,14 @@ def verify_token(token):
         return None
     if payload.get("v") != 1 or payload.get("exp", 0) <= int(time.time()):
         return None
-    if payload.get("kind") not in ("photo", "audit"):
+    if payload.get("kind") not in ("photo", "audit", "pro"):
         return None
     return payload
 
 
 def plan_downloads(plan):
+    if plan == "pro":
+        return PRO_MONTHLY_CAP
     for info in PRODUCTS.values():
         if info["plan"] == plan:
             return info["downloads"]
@@ -257,6 +288,8 @@ def get_checkout(checkout_id):
         product_id = _STUB_SESSIONS.get(checkout_id, {}).get("product_id")
         if not product_id:
             raise RuntimeError("DEV_STUB: unknown fake checkout %s" % checkout_id)
+        price_cents = (PRODUCTS.get(product_id) or {}).get(
+            "price_cents", PRO_PRICE_CENTS)
         return {
             "id": checkout_id, "mode": "test", "object": "checkout",
             "status": "completed", "product": product_id,
@@ -264,9 +297,9 @@ def get_checkout(checkout_id):
             "order": {
                 "id": "ord_test_" + checkout_id[8:], "mode": "test",
                 "object": "order", "product": product_id,
-                "amount": PRODUCTS[product_id]["price_cents"],
+                "amount": price_cents,
                 "currency": "USD", "status": "paid",
-                "amount_paid": PRODUCTS[product_id]["price_cents"],
+                "amount_paid": price_cents,
                 "transaction": "tx_test_" + checkout_id[8:],
             },
         }
@@ -352,6 +385,10 @@ def verify_payment(checkout_id, product_id=None, signature=None,
     if product_id and co_product != product_id:
         raise ValueError("Checkout is for a different product.")
     info = PRODUCTS.get(co_product)
+    if not info and pro_product_id() and co_product == pro_product_id():
+        info = {"kind": "pro", "plan": "pro",
+                "price_cents": PRO_PRICE_CENTS,
+                "downloads": PRO_MONTHLY_CAP, "label": "Pro, monthly"}
     if not info:
         raise ValueError("Checkout is for a product this store does not gate.")
     # Mode must match the API we called: prod on api.creem.io, test on
@@ -373,7 +410,9 @@ def verify_payment(checkout_id, product_id=None, signature=None,
 
 def _issue_for(info, product_id, checkout_id, order_id, source,
                amount_paid_cents=None):
-    token = issue_token(info["kind"], info["plan"], checkout_id, order_id)
+    ttl = PRO_TOKEN_TTL_SECONDS if info["kind"] == "pro" else None
+    token = issue_token(info["kind"], info["plan"], checkout_id, order_id,
+                        ttl_seconds=ttl)
     payload = verify_token(token)
     return {
         "token": token,

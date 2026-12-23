@@ -52,8 +52,10 @@
   var auditToken = null;
   var auditAccess = null; // {kind, plan, downloads_left} or null
   function loadAuditToken() {
-    try { auditToken = localStorage.getItem(AUDIT_TOKEN_KEY); }
-    catch (e) { auditToken = null; }
+    try {
+      auditToken = localStorage.getItem(AUDIT_TOKEN_KEY) ||
+        localStorage.getItem("mip-photo-token");
+    } catch (e) { auditToken = null; }
   }
   function saveAuditToken(t) {
     auditToken = t;
@@ -64,11 +66,11 @@
     try { localStorage.removeItem(AUDIT_TOKEN_KEY); } catch (e) {}
   }
   function hasReportAccess() {
-    return !!auditAccess && auditAccess.kind === "audit";
+    return !!auditAccess && (auditAccess.kind === "audit" || auditAccess.kind === "pro");
   }
   function hasPackAccess() {
-    return !!auditAccess && auditAccess.kind === "audit" &&
-      auditAccess.plan === "audit-5";
+    return !!auditAccess && (auditAccess.kind === "pro" ||
+      (auditAccess.kind === "audit" && auditAccess.plan === "audit-5"));
   }
   function updateGateUI() {
     if (!GATE_ON) return;
@@ -91,7 +93,7 @@
     return fetch("/api/check-token?token=" + encodeURIComponent(auditToken))
       .then(function (res) { return res.json(); })
       .then(function (data) {
-        if (!data.valid || data.kind !== "audit") { clearAuditToken(); return; }
+        if (!data.valid || (data.kind !== "audit" && data.kind !== "pro")) { clearAuditToken(); return; }
         auditAccess = data;
       })
       .catch(function () { /* offline: keep the token, actions re-check */ })
@@ -121,7 +123,7 @@
       })
       .then(function (r) {
         if (!r.ok) throw new Error(r.data.error || "Payment not verified");
-        if (r.data.kind !== "audit") throw new Error("That payment is for the photo fixer, not the audit.");
+        if (r.data.kind !== "audit" && r.data.kind !== "pro") throw new Error("That payment does not include the audit.");
         saveAuditToken(r.data.token);
         auditAccess = {kind: r.data.kind, plan: r.data.plan, downloads_left: r.data.downloads};
         updateGateUI();
@@ -147,7 +149,7 @@
           setProgress("Payment could not be verified: " + (r.data.error || "unknown error") + " If you paid, paste your checkout ID below the report.");
           return;
         }
-        if (r.data.kind !== "audit") return;
+        if (r.data.kind !== "audit" && r.data.kind !== "pro") return;
         saveAuditToken(r.data.token);
         auditAccess = {kind: r.data.kind, plan: r.data.plan, downloads_left: r.data.downloads};
         setProgress("Payment confirmed. " + (r.data.plan === "audit-5" ? "The 5-pack is unlocked." : "Your report download is unlocked."));
@@ -1010,7 +1012,7 @@
       lockName.textContent = "Full checklist locked";
       var lockEv = document.createElement("div");
       lockEv.className = "check-evidence";
-      lockEv.textContent = "The full 10-rule checklist with every fix, in revenue order, is part of the paid report. Buy a single report for $3 or the 5-pack for $9.";
+      lockEv.textContent = "The full 10-rule checklist with every fix, in revenue order, is included in Pro at $4.99 per month.";
       lockBody.appendChild(lockName);
       lockBody.appendChild(lockEv);
       lock.appendChild(lockBody);
@@ -1203,7 +1205,7 @@
     if (!state.audit) return;
     if (GATE_ON && !hasReportAccess()) {
       updateGateUI();
-      setProgress("The full report is part of the paid audit. Buy a single report for $3 or the 5-pack for $9.");
+      setProgress("The full report is included in Pro at $4.99 per month.");
       return;
     }
     var blob = new Blob([reportHtml()], { type: "text/html" });
@@ -1345,7 +1347,7 @@
   function runPack() {
     if (GATE_ON && !hasPackAccess()) {
       updateGateUI();
-      setProgress("The 5-pack needs the $9 pack payment. Buy it below, then run the pack.");
+      setProgress("The 5 listing pack is included in Pro at $4.99 per month. Go Pro below, then run the pack.");
       return;
     }
     var slots = collectPackSlots();
@@ -1873,7 +1875,7 @@
     $("printBtn").addEventListener("click", function () {
       if (GATE_ON && !hasReportAccess()) {
         updateGateUI();
-        setProgress("Printing the full report is part of the paid audit. Buy a single report for $3 or the 5-pack for $9.");
+        setProgress("Printing the full report is included in Pro at $4.99 per month.");
         return;
       }
       window.print();
