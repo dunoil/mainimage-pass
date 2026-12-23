@@ -544,6 +544,24 @@ def api_checkout():
         if not payment.pro_configured():
             return jsonify({"error": "Pro checkout is not set up yet."}), 503
         funnel.record("checkout_start")
+        # Prefer a real checkout session: Creem redirects back with
+        # checkout_id so the Pro token issues automatically. The
+        # static product link stays as fallback (buyer pastes the
+        # checkout ID from the Creem receipt).
+        if payment.GATE_ON or payment.DEV_STUB:
+            success_url = request.host_url.rstrip("/") + return_to
+            try:
+                co = payment.create_checkout(product_id, request_id,
+                                             success_url)
+                if payment.DEV_STUB:
+                    payment.remember_stub_session(
+                        co["id"], product_id, request_id)
+                return jsonify({"checkout_url": co["checkout_url"],
+                                "checkout_id": co["id"], "pro": True})
+            except Exception as e:
+                return jsonify({"checkout_url": payment.pro_checkout_url(),
+                                "checkout_id": None, "pro": True,
+                                "fallback": True, "error": str(e)})
         return jsonify({"checkout_url": payment.pro_checkout_url(),
                         "checkout_id": None, "pro": True})
     static = payment.STATIC_LINKS.get(product_id)
