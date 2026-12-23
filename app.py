@@ -301,6 +301,38 @@ def sitemap():
     return app.response_class(body, mimetype="application/xml")
 
 
+@app.get("/llms.txt")
+def llms_txt():
+    body = (
+        "# MainImage Pass\n\n"
+        "> Amazon main image checker and fixer. Upload raw product photos, "
+        "get pure white RGB(255,255,255) at 2000 x 2000 with a measured "
+        "PASS/FAIL preflight report. 5 free fixes every day, no account. "
+        "Pro is $4.99 per month for up to 500 fixes and the Suppression "
+        "Rescue Audit.\n\n"
+        "## Key pages\n\n"
+        "- [Amazon main image checker](https://mainimagepass.site/): "
+        "free checker and fixer, 5 fixes a day\n"
+        "- [Suppression Rescue Audit](https://mainimagepass.site/audit): "
+        "find why a listing was suppressed\n"
+        "- [Amazon listing suppressed for main image guide]"
+        "(https://mainimagepass.site/guides/amazon-listing-suppressed-main-image): "
+        "rules with measured values, false white trap, fix order\n"
+    )
+    return app.response_class(body, mimetype="text/plain")
+
+
+@app.after_request
+def security_headers(response):
+    response.headers.setdefault("X-Content-Type-Options", "nosniff")
+    response.headers.setdefault("Referrer-Policy",
+                                "strict-origin-when-cross-origin")
+    response.headers.setdefault("X-Frame-Options", "SAMEORIGIN")
+    response.headers.setdefault(
+        "Permissions-Policy", "camera=(), microphone=(), geolocation=()")
+    return response
+
+
 @app.get("/privacy")
 def privacy():
     return render_template("privacy.html")
