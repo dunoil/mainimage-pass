@@ -276,6 +276,11 @@ def guide_suppressed():
     return render_template("guide-suppressed.html")
 
 
+@app.get("/guides/amazon-main-image-requirements")
+def guide_requirements():
+    return render_template("guide-requirements.html")
+
+
 @app.get("/robots.txt")
 def robots():
     body = ("User-agent: *\n"
@@ -291,6 +296,7 @@ def robots():
 def sitemap():
     pages = [("/", "1.0"), ("/audit", "0.9"),
              ("/guides/amazon-listing-suppressed-main-image", "0.9"),
+             ("/guides/amazon-main-image-requirements", "0.9"),
              ("/privacy", "0.3"), ("/terms", "0.3")]
     urls = "".join(
         "<url><loc>%s%s</loc><priority>%s</priority></url>"
@@ -318,6 +324,9 @@ def llms_txt():
         "- [Amazon listing suppressed for main image guide]"
         "(https://mainimagepass.site/guides/amazon-listing-suppressed-main-image): "
         "rules with measured values, false white trap, fix order\n"
+        "- [Amazon main image requirements guide]"
+        "(https://mainimagepass.site/guides/amazon-main-image-requirements): "
+        "every rule with a one minute check, 150px thumbnail test\n"
     )
     return app.response_class(body, mimetype="text/plain")
 
