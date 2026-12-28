@@ -2,3 +2,4 @@ flask
 pillow
 rembg[cpu]
 gunicorn
+psycopg2-binary

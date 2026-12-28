@@ -1,3 +1,9 @@
+databases:
+  - name: mainimage-counters
+    plan: free
+    databaseName: mainimage_counters
+    user: mainimage_counters
+
 services:
   - type: web
     name: mainimage-pass
@@ -16,4 +22,10 @@ services:
       - key: CREEM_API_KEY
         sync: false
       - key: CREEM_WEBHOOK_SECRET
+        sync: false
+      - key: DATABASE_URL
+        fromDatabase:
+          name: mainimage-counters
+          property: connectionString
+      - key: FUNNEL_ADMIN_TOKEN
         sync: false

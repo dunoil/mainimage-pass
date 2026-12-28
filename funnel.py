@@ -1,108 +1,112 @@
-"""Aggregate funnel counters for MainImage Pass.
+"""Aggregate funnel counters, durable when DATABASE_URL is set.
 
-Only counts are stored, grouped by UTC date and event name. No IP
-address, email, filename, checkout id, or image content is recorded.
-
-Persistence, honestly: counters live in memory and reset when the
-process restarts. On Render free tier the filesystem is ephemeral, so
-a file here would also vanish on restart or redeploy. Two mitigations
-are built in and neither is magic:
-  1. Every increment prints one aggregate line to stdout, which lands
-     in the Render logs. Logs survive longer than the process and can
-     be read back to rebuild daily totals.
-  2. If FUNNEL_COUNTERS_PATH is set, counters are also written to that
-     JSON file. Point it at a persistent disk if one is ever attached.
-     Without a persistent disk the file is a convenience, not a record.
-
-Read counts locally with:
-  curl -H "X-Funnel-Token: $FUNNEL_ADMIN_TOKEN" \\
-      http://127.0.0.1:8000/api/funnel-counts
-The endpoint returns 404 when FUNNEL_ADMIN_TOKEN is not set, so it is
-never open by accident in production.
+Only counts by UTC date and event name. No IP, email, filename,
+image content. Verified payments dedupe on a SHA-256 hash of the
+checkout id, the id itself is never stored.
+Storage: Postgres (Render free) via DATABASE_URL. Without it,
+in-memory plus stdout FUNNEL lines (local dev only, resets).
+Test events go to a separate table, never in real totals.
 """
+import datetime, hashlib, os, threading
 
-import datetime
-import json
-import os
-import threading
-
-EVENTS = (
-    "page_view",
-    "free_check",
-    "preview_shown",
-    "checkout_start",
-    "payment_verified",
-    "download",
-    "free_fix_used",
-    "quota_exhausted",
-    "paid_unlock",
-)
-
-_lock = threading.Lock()
-_counters = {}
-
+EVENTS = ("page_view","free_check","preview_shown","checkout_start",
+          "payment_verified","pro_payment_verified","download",
+          "free_fix_used","quota_exhausted","paid_unlock")
+_lock = threading.Lock(); _counters = {}; _test = {}
 
 def _today():
     return datetime.datetime.now(datetime.timezone.utc).date().isoformat()
 
+def _db():
+    url = os.environ.get("DATABASE_URL","").strip()
+    if not url: return None
+    import psycopg2
+    if url.startswith("postgres://"): url = "postgresql://" + url[11:]
+    conn = psycopg2.connect(url, connect_timeout=5)
+    conn.autocommit = True
+    with conn.cursor() as cur:
+        cur.execute("CREATE TABLE IF NOT EXISTS funnel_counters"
+                    "(day text, event text, n bigint, PRIMARY KEY(day,event))")
+        cur.execute("CREATE TABLE IF NOT EXISTS funnel_test_counters"
+                    "(day text, event text, n bigint, PRIMARY KEY(day,event))")
+        cur.execute("CREATE TABLE IF NOT EXISTS verified_payment_hashes"
+                    "(hash text PRIMARY KEY, day text, kind text)")
+    return conn
 
-def _path():
-    return os.environ.get("FUNNEL_COUNTERS_PATH", "").strip()
-
-
-def _save_locked():
-    path = _path()
-    if not path:
-        return
+def record(event, test=False):
+    if event not in EVENTS: return None
+    day = _today(); count = None
     try:
-        tmp = path + ".tmp"
-        with open(tmp, "w", encoding="utf-8") as fh:
-            json.dump(_counters, fh, sort_keys=True)
-        os.replace(tmp, path)
-    except Exception:
-        pass
-
-
-def _load_locked():
-    path = _path()
-    if not path or _counters:
-        return
-    try:
-        with open(path, encoding="utf-8") as fh:
-            data = json.load(fh)
-        if isinstance(data, dict):
-            for date, events in data.items():
-                if isinstance(events, dict):
-                    _counters[str(date)] = {
-                        str(k): int(v) for k, v in events.items()
-                        if k in EVENTS
-                    }
-    except Exception:
-        pass
-
-
-def record(event):
-    """Increment one aggregate counter. Unknown events are ignored."""
-    if event not in EVENTS:
-        return None
-    with _lock:
-        _load_locked()
-        day = _counters.setdefault(_today(), {})
-        day[event] = day.get(event, 0) + 1
-        count = day[event]
-        _save_locked()
-    print("FUNNEL %s %s %d" % (_today(), event, count), flush=True)
+        conn = _db()
+    except Exception as e:
+        print("FUNNEL_DB_ERROR %s" % type(e).__name__, flush=True); conn = None
+    if conn is not None:
+        table = "funnel_test_counters" if test else "funnel_counters"
+        try:
+            with conn.cursor() as cur:
+                cur.execute("INSERT INTO %s(day,event,n) VALUES(%%s,%%s,1) "
+                            "ON CONFLICT(day,event) DO UPDATE SET n=%s.n+1 "
+                            "RETURNING n" % (table, table), (day, event))
+                count = cur.fetchone()[0]
+        finally: conn.close()
+    else:
+        with _lock:
+            store = _test if test else _counters
+            d = store.setdefault(day, {}); d[event] = d.get(event,0)+1
+            count = d[event]
+    print("FUNNEL %s %s %d%s" % (day, event, count, " TEST" if test else ""), flush=True)
     return count
 
+def record_verified_payment(checkout_id, kind):
+    """Count a verified payment once per checkout. Pro counted apart."""
+    if not checkout_id: return False
+    h = hashlib.sha256(str(checkout_id).encode()).hexdigest()
+    inserted = True
+    try: conn = _db()
+    except Exception: conn = None
+    if conn is not None:
+        try:
+            with conn.cursor() as cur:
+                cur.execute("INSERT INTO verified_payment_hashes(hash,day,kind) "
+                            "VALUES(%s,%s,%s) ON CONFLICT(hash) DO NOTHING",
+                            (h, _today(), kind))
+                inserted = cur.rowcount > 0
+        finally: conn.close()
+    if inserted:
+        record("payment_verified")
+        if kind == "pro": record("pro_payment_verified")
+    return inserted
+
+def _read_table(table):
+    conn = _db()
+    if conn is None: return None
+    try:
+        with conn.cursor() as cur:
+            cur.execute("SELECT day,event,n FROM %s ORDER BY day" % table)
+            out = {}
+            for day,event,n in cur.fetchall():
+                out.setdefault(day,{})[event] = int(n)
+            return out
+    finally: conn.close()
 
 def snapshot():
-    """Return a copy of all counters, oldest date first."""
-    with _lock:
-        _load_locked()
-        return {date: dict(_counters[date]) for date in sorted(_counters)}
+    try: data = _read_table("funnel_counters")
+    except Exception: data = None
+    if data is not None: return data
+    with _lock: return {d:dict(_counters[d]) for d in sorted(_counters)}
 
+def test_snapshot():
+    try: data = _read_table("funnel_test_counters")
+    except Exception: data = None
+    if data is not None: return data
+    with _lock: return {d:dict(_test[d]) for d in sorted(_test)}
+
+def durable():
+    try:
+        conn = _db()
+        if conn is None: return False
+        conn.close(); return True
+    except Exception: return False
 
 def reset():
-    """Clear counters. Used by tests only."""
-    with _lock:
-        _counters.clear()
+    with _lock: _counters.clear(); _test.clear()

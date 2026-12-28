@@ -260,7 +260,19 @@ def api_funnel_counts():
     if not expected or not _hmac.compare_digest(given, expected):
         return jsonify({"error": "Not found."}), 404
     return jsonify({"counters": funnel.snapshot(),
+                    "test_counters": funnel.test_snapshot(),
+                    "durable": funnel.durable(),
                     "events": list(funnel.EVENTS)})
+
+
+@app.post("/api/funnel-test-event")
+def api_funnel_test_event():
+    expected = os.environ.get("FUNNEL_ADMIN_TOKEN", "").strip()
+    given = request.headers.get("X-Funnel-Token", "")
+    if not expected or not _hmac.compare_digest(given, expected):
+        return jsonify({"error": "Not found."}), 404
+    return jsonify({"test_count": funnel.record("free_check", test=True),
+                    "durable": funnel.durable()})
 
 
 @app.get("/audit")
@@ -644,7 +656,8 @@ def api_verify():
                 checkout_id, product_id, signature, raw_qs)
         except ValueError as e:
             return jsonify({"error": str(e)}), 402
-        funnel.record("payment_verified")
+        funnel.record_verified_payment(result.get("checkout_id"),
+                                       result.get("kind"))
         return jsonify(result)
     data = request.get_json(silent=True) or {}
     try:
@@ -652,7 +665,8 @@ def api_verify():
             data.get("checkout_id", ""), data.get("product_id") or None)
     except ValueError as e:
         return jsonify({"error": str(e)}), 402
-    funnel.record("payment_verified")
+    funnel.record_verified_payment(result.get("checkout_id"),
+                                   result.get("kind"))
     return jsonify(result)
 
 
