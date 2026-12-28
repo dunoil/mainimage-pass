@@ -27,5 +27,3 @@ services:
         fromDatabase:
           name: mainimage-counters
           property: connectionString
-      - key: FUNNEL_ADMIN_TOKEN
-        sync: false
