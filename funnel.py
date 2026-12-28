@@ -12,7 +12,7 @@ import datetime, hashlib, os, threading
 EVENTS = ("page_view","free_check","preview_shown","checkout_start",
           "payment_verified","pro_payment_verified","download",
           "free_fix_used","quota_exhausted","paid_unlock")
-_lock = threading.Lock(); _counters = {}; _test = {}
+_lock = threading.Lock(); _counters = {}; _test = {}; _seen_hashes = set()
 
 def _today():
     return datetime.datetime.now(datetime.timezone.utc).date().isoformat()
@@ -72,6 +72,10 @@ def record_verified_payment(checkout_id, kind):
                             (h, _today(), kind))
                 inserted = cur.rowcount > 0
         finally: conn.close()
+    if conn is None:
+        with _lock:
+            inserted = h not in _seen_hashes
+            _seen_hashes.add(h)
     if inserted:
         record("payment_verified")
         if kind == "pro": record("pro_payment_verified")
