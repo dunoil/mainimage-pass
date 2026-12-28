@@ -267,6 +267,7 @@ def api_funnel_counts():
 
 @app.post("/api/funnel-test-event")
 def api_funnel_test_event():
+    import hmac as _hmac
     given = request.headers.get("X-Funnel-Token", "")
     digest = __import__("hashlib").sha256(given.encode()).hexdigest()
     if not _hmac.compare_digest(digest, "a0e687db433c8b6f62a59a6a766ca00429e1f47319369068a8a45b61306f23e3"):
