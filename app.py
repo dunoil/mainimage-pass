@@ -294,6 +294,11 @@ def guide_requirements():
     return render_template("guide-requirements.html")
 
 
+@app.get("/guides/amazon-main-image-background-not-white")
+def guide_background():
+    return render_template("guide-background.html")
+
+
 @app.get("/robots.txt")
 def robots():
     body = ("User-agent: *\n"
@@ -310,6 +315,7 @@ def sitemap():
     pages = [("/", "1.0"), ("/audit", "0.9"),
              ("/guides/amazon-listing-suppressed-main-image", "0.9"),
              ("/guides/amazon-main-image-requirements", "0.9"),
+             ("/guides/amazon-main-image-background-not-white", "0.9"),
              ("/privacy", "0.3"), ("/terms", "0.3")]
     urls = "".join(
         "<url><loc>%s%s</loc><priority>%s</priority></url>"
@@ -340,6 +346,9 @@ def llms_txt():
         "- [Amazon main image requirements guide]"
         "(https://mainimagepass.site/guides/amazon-main-image-requirements): "
         "every rule with a one minute check, 150px thumbnail test\n"
+        "- [Amazon main image background not white guide]"
+        "(https://mainimagepass.site/guides/amazon-main-image-background-not-white): "
+        "false white 247, sample corner RGB, fix without reshoot\n"
     )
     return app.response_class(body, mimetype="text/plain")
 
